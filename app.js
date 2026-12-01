@@ -21,7 +21,23 @@ function updateGlobalCounter(count) {
   const el = document.getElementById('globalCounter');
   if (!el || typeof count !== 'number') return;
   const pct = count > 0 ? sci((count * 100) / Number(FACTORIALS[52])) + '%' : '0%';
-  el.textContent = 'Decks seen on this site so far: ' + count.toLocaleString() + ' of 8.07 \u00d7 10\u2076\u2077 (' + pct + ')';
+  el.textContent = 'Different decks seen on this site so far: ' + count.toLocaleString() + ' of 8.07 \u00d7 10\u2076\u2077 (' + pct + ')';
+  updateRateLine(count);
+}
+
+// When the site went live (first commit), for the "at this rate" estimate.
+const SITE_LAUNCH = Date.parse('2026-12-01T14:06:19-05:00');
+
+function updateRateLine(count) {
+  const el = document.getElementById('rateLine');
+  const elapsedSec = (Date.now() - SITE_LAUNCH) / 1000;
+  if (!el || count < 1 || elapsedSec <= 0) return;
+  const perSecond = count / elapsedSec;
+  const years = (Number(FACTORIALS[52]) - count) / perSecond / 31557600;
+  const universes = years / 1.38e10;
+  el.textContent = 'At the pace this site has kept since it launched, we\u2019ll have seen every deck in about ' +
+    sci(years) + ' years. That\u2019s ' + sci(universes) + ' times the age of the universe, so keep shuffling.';
+  el.hidden = false;
 }
 
 function buildBaseDeck() {
