@@ -1,0 +1,11 @@
+name = "52-factorial-explorer"
+pages_build_output_dir = "."
+
+[[kv_namespaces]]
+binding = "DECK_VIEWS"
+id = "YOUR_KV_NAMESPACE_ID_HERE"
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 1, period = 10 }

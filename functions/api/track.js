@@ -1,10 +1,21 @@
-// Precompute 52! - 1 to strictly validate incoming seeds
 let MAX_SEED = 1n;
 for (let i = 1n; i <= 52n; i++) MAX_SEED *= i;
 MAX_SEED -= 1n;
 
 export async function onRequestPost(context) {
   const { request, env } = context;
+
+  // Enforce 1 request per 10 seconds per IP via Cloudflare Rate Limiting Binding
+  const clientIP = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (env.RATE_LIMITER) {
+    const { success } = await env.RATE_LIMITER.limit({ key: clientIP });
+    if (!success) {
+      return Response.json(
+        { error: 'Rate limit exceeded. Please wait 10 seconds between deck lookups.' },
+        { status: 429 }
+      );
+    }
+  }
 
   try {
     const body = await request.json();
@@ -19,12 +30,10 @@ export async function onRequestPost(context) {
       return Response.json({ error: 'Seed out of range' }, { status: 400 });
     }
 
-    // Read current count from KV binding named "DECK_VIEWS"
     const key = `seed:${seedStr}`;
     const currentVal = await env.DECK_VIEWS.get(key);
     const previousViews = currentVal ? parseInt(currentVal, 10) : 0;
 
-    // Optional: check if client already viewed this seed in their session
     const alreadyCounted = Boolean(body.alreadyViewed);
     const newViews = alreadyCounted && previousViews > 0 ? previousViews : previousViews + 1;
 

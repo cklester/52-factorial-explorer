@@ -4,286 +4,56 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>52! Deck Permutation Explorer</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --gold: #fbbf24;
-      --red: #ef4444;
-      --black: #0f172a;
-    }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 2rem 1rem;
-      line-height: 1.5;
-    }
-    .controls {
-      background: var(--surface);
-      padding: 1.5rem;
-      border-radius: 12px;
-      margin-bottom: 1.25rem;
-    }
-    textarea {
-      width: 100%;
-      box-sizing: border-box;
-      background: #0f172a;
-      color: var(--accent);
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 0.75rem;
-      font-family: monospace;
-      font-size: 1rem;
-      resize: vertical;
-      margin: 0.5rem 0 1rem;
-    }
-    .buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    button {
-      background: #334155;
-      color: var(--text);
-      border: none;
-      padding: 0.55rem 1rem;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    button:hover { background: #475569; }
-    button.primary { background: var(--accent); color: #0f172a; }
-    .status-banner {
-      background: #1e293b;
-      border-left: 4px solid var(--accent);
-      padding: 1rem 1.25rem;
-      border-radius: 8px;
-      margin-bottom: 1.5rem;
-      font-size: 0.95rem;
-    }
-    .status-banner.first-ever {
-      border-left-color: var(--gold);
-      background: rgba(251, 191, 36, 0.08);
-    }
-    .status-banner .sub {
-      display: block;
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-top: 0.25rem;
-    }
-    .error { color: #f87171; font-size: 0.9rem; margin-top: 0.5rem; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
-      gap: 0.6rem;
-    }
-    .card {
-      background: #ffffff;
-      border-radius: 8px;
-      padding: 0.6rem 0.4rem;
-      text-align: center;
-      font-weight: bold;
-      font-size: 1.15rem;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-      user-select: none;
-    }
-    .card.red { color: var(--red); }
-    .card.black { color: var(--black); }
-    .card span {
-      display: block;
-      font-size: 0.65rem;
-      color: #64748b;
-      font-weight: normal;
-      margin-top: 2px;
-    }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <nav>
+    <a href="index.html" class="brand">52! Explorer</a>
+    <div class="links">
+      <a href="index.html" class="active">Deck Generator</a>
+      <a href="storage.html">Why Not Store Every Deck?</a>
+    </div>
+  </nav>
+
   <h1>52! Deck Permutation Explorer</h1>
-  <p style="color: var(--muted);">
-    There are <strong>8.07 × 10⁶⁷</strong> ways to order a deck of cards. Enter any integer between <strong>0</strong> and <strong>52! − 1</strong> to see its exact sequence.
-  </p>
+  <div class="reality-callout">
+    <strong>Why your deck is almost certainly unique in human history:</strong> There are <strong>8.07 &times; 10<sup>67</sup></strong> ways to order a 52-card deck. Unless you pick a famous preset like <code>0</code>, it is overwhelmingly likely that <strong>no person has ever seen or shuffled this exact card sequence before—even in the real world.</strong>
+  </div>
 
   <div class="controls">
-    <label for="seedInput"><strong>Integer Seed (Base 10):</strong></label>
+    <label for="seedInput"><strong>Integer Seed (Base 10 &mdash; up to 68 digits):</strong></label>
     <textarea id="seedInput" rows="3" spellcheck="false">0</textarea>
     <div class="buttons">
       <button class="primary" onclick="randomSeed()">Generate Random Unseen Deck</button>
+      <button class="secondary" onclick="checkCurrentSeed()">Check &amp; Record Deck</button>
       <button onclick="setPreset('0')">0 (Sorted)</button>
       <button onclick="setPreset('atoms')">Atoms in Universe</button>
       <button onclick="setPreset('seconds')">Age of Universe (sec)</button>
-      <button onclick="setPreset('max')">52! − 1 (Reversed)</button>
+      <button onclick="setPreset('max')">52! &minus; 1 (Reversed)</button>
       <button onclick="copyLink()">Copy Share Link</button>
     </div>
     <div id="errorMsg" class="error"></div>
   </div>
 
-  <div id="statusBanner" class="status-banner">Checking deck history...</div>
+  <div id="statusBanner" class="status-banner">Enter a seed or generate a random deck to check global history.</div>
   <div id="deckGrid" class="grid"></div>
 
-  <script>
-    const SUITS = [
-      { sym: '♠', color: 'black' },
-      { sym: '♥', color: 'red' },
-      { sym: '♣', color: 'black' },
-      { sym: '♦', color: 'red' }
-    ];
-    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  <h2>How Big Is 52 Factorial?</h2>
+  <div class="stats-grid">
+    <div class="stat-box">
+      <h3>2.34 &times; 10<sup>69</sup> Bytes to Store</h3>
+      <p>Even compressed to 226 bits (29 bytes), storing every sequence requires more space than if every atom in the observable universe (~10<sup>80</sup>) were a hard drive. <a href="storage.html">Read the math &rarr;</a></p>
+    </div>
+    <div class="stat-box">
+      <h3>4.35 &times; 10<sup>28</sup> Human Shuffles</h3>
+      <p>If all ~100 billion humans who ever lived shuffled a deck once per second since the Big Bang (13.8 billion years), humanity would still have seen less than 0.0000000000000000000000000000000000001% of all decks.</p>
+    </div>
+    <div class="stat-box">
+      <h3>Generated On the Fly</h3>
+      <p>Instead of a database of decks, this page uses the <strong>Factoradic (Lehmer code)</strong> algorithm to treat your integer seed as an exact mathematical coordinate into all 52! combinations.</p>
+    </div>
+  </div>
 
-    const FACTORIALS = [1n];
-    for (let i = 1n; i <= 52n; i++) {
-      FACTORIALS.push(FACTORIALS[FACTORIALS.length - 1] * i);
-    }
-    const MAX_SEED = FACTORIALS[52] - 1n;
-
-    let trackTimer = null;
-
-    function buildBaseDeck() {
-      const deck = [];
-      for (const s of SUITS) {
-        for (const r of RANKS) {
-          deck.push({ label: `${r}${s.sym}`, color: s.color });
-        }
-      }
-      return deck;
-    }
-
-    function seedToDeck(seed) {
-      const pool = buildBaseDeck();
-      const result = [];
-      let remainder = seed;
-      for (let i = 51; i >= 0; i--) {
-        const fact = FACTORIALS[i];
-        const index = Number(remainder / fact);
-        remainder = remainder % fact;
-        result.push(pool.splice(index, 1)[0]);
-      }
-      return result;
-    }
-
-    async function recordView(seedStr) {
-      const banner = document.getElementById('statusBanner');
-      banner.className = 'status-banner';
-      banner.textContent = 'Checking global view history...';
-
-      const seenList = JSON.parse(localStorage.getItem('seen_decks') || '[]');
-      const alreadyViewed = seenList.includes(seedStr);
-
-      try {
-        const res = await fetch('/api/track', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ seed: seedStr, alreadyViewed })
-        });
-        const data = await res.json();
-
-        if (!alreadyViewed && res.ok) {
-          seenList.push(seedStr);
-          if (seenList.length > 500) seenList.shift();
-          localStorage.setItem('seen_decks', JSON.stringify(seenList));
-        }
-
-        if (data.isFirstEver) {
-          banner.className = 'status-banner first-ever';
-          banner.innerHTML = `
-            <strong>✨ You are the only person on this site to have ever seen this deck configuration!</strong>
-            <span class="sub">Given 52! possibilities, it is also virtually certain no human has ever shuffled this exact order in physical reality.</span>
-          `;
-        } else {
-          banner.innerHTML = `
-            <strong>👀 Viewed ${data.views.toLocaleString()} ${data.views === 1 ? 'time' : 'times'} on this site.</strong>
-            <span class="sub">Try generating a random 226-bit seed to discover a configuration no one has ever seen.</span>
-          `;
-        }
-      } catch {
-        banner.textContent = 'Offline mode: view counter unavailable.';
-      }
-    }
-
-    function renderDeck(seedStr, immediateTrack = false) {
-      const errorEl = document.getElementById('errorMsg');
-      const cleaned = seedStr.replace(/[\s,_]/g, '');
-
-      if (!/^\d+$/.test(cleaned)) {
-        errorEl.textContent = 'Please enter a valid positive whole number.';
-        return;
-      }
-
-      const seed = BigInt(cleaned);
-      if (seed < 0n || seed > MAX_SEED) {
-        errorEl.textContent = `Number must be between 0 and ${MAX_SEED.toString()}.`;
-        return;
-      }
-
-      const canonical = seed.toString();
-      errorEl.textContent = '';
-      history.replaceState(null, '', `#seed=${canonical}`);
-
-      const deck = seedToDeck(seed);
-      const grid = document.getElementById('deckGrid');
-      grid.innerHTML = deck.map((card, idx) => `
-        <div class="card ${card.color}">
-          ${card.label}
-          <span>#${idx + 1}</span>
-        </div>
-      `).join('');
-
-      clearTimeout(trackTimer);
-      if (immediateTrack) {
-        recordView(canonical);
-      } else {
-        trackTimer = setTimeout(() => recordView(canonical), 800);
-      }
-    }
-
-    function setPreset(type) {
-      const input = document.getElementById('seedInput');
-      if (type === '0') input.value = '0';
-      if (type === 'max') input.value = MAX_SEED.toString();
-      if (type === 'seconds') input.value = '435494880000000000';
-      if (type === 'atoms') input.value = (10n ** 80n % FACTORIALS[52]).toString();
-      renderDeck(input.value, true);
-    }
-
-    function randomSeed() {
-      const bytes = new Uint8Array(29);
-      let candidate;
-      do {
-        crypto.getRandomValues(bytes);
-        candidate = 0n;
-        for (const b of bytes) {
-          candidate = (candidate << 8n) | BigInt(b);
-        }
-      } while (candidate > MAX_SEED);
-
-      const input = document.getElementById('seedInput');
-      input.value = candidate.toString();
-      renderDeck(input.value, true);
-    }
-
-    function copyLink() {
-      navigator.clipboard.writeText(window.location.href);
-      alert('Direct link to this exact deck copied!');
-    }
-
-    document.getElementById('seedInput').addEventListener('input', (e) => {
-      renderDeck(e.target.value, false);
-    });
-
-    // Load seed from URL hash or start with a random unseen deck
-    const hashMatch = window.location.hash.match(/seed=(\d+)/);
-    if (hashMatch) {
-      document.getElementById('seedInput').value = hashMatch[1];
-      renderDeck(hashMatch[1], true);
-    } else {
-      randomSeed();
-    }
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>

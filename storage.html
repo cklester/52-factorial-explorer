@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why You Can't Store Every Deck of Cards — 52! Explorer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="article">
+  <nav>
+    <a href="index.html" class="brand">52! Explorer</a>
+    <div class="links">
+      <a href="index.html">Deck Generator</a>
+      <a href="storage.html" class="active">Why Not Store Every Deck?</a>
+    </div>
+  </nav>
+
+  <h1>Why It Is Physically Impossible to Store Every Deck of Cards</h1>
+  <div class="hero-box">
+    <strong>The Short Answer:</strong> Even if you compressed every 52-card ordering down to its absolute mathematical minimum of <strong>226 bits (29 bytes)</strong>, storing all <strong>52!</strong> combinations would require <strong>2.34 &times; 10<sup>69</sup> bytes</strong>&mdash;more data than could fit if every atom in the observable universe were converted into a hard drive.
+  </div>
+
+  <h2>1. The Minimum Size of a Single Deck</h2>
+  <p>
+    Before counting all decks, we first ask: <em>what is the smallest possible file size for one deck?</em> If you wrote out card names as plain text (<code>"AS, 2S, 3S..."</code>), one deck would take ~160 bytes. Even assigning each of the 52 cards a 6-bit ID (since 2<sup>6</sup> = 64) takes 52 &times; 6 = 312 bits (39 bytes).
+  </p>
+  <p>
+    Using information theory (<strong>log<sub>2</sub>(52!)</strong>), the absolute theoretical limit to uniquely identify one permutation out of 52! without wasting a single bit is:
+  </p>
+  <div class="math-block">
+    log2(52!) &approx; 225.58 bits &rarr; 226 bits (28.25 bytes, or 29 whole bytes)
+  </div>
+
+  <h2>2. Multiplying by 52 Factorial</h2>
+  <p>
+    There are <strong>80,658,175,170,943,878,571,660,636,856,403,766,975,289,505,440,883,277,824,000,000,000</strong> (~8.07 &times; 10<sup>67</sup>) possible orderings. Multiplying 29 bytes by 52! gives a raw storage footprint of <strong>2.34 &times; 10<sup>69</sup> bytes</strong>&mdash;before even accounting for database indexes, file systems, or error correction.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Benchmark</th>
+        <th>Approximate Scale</th>
+        <th>Comparison to 52! Storage</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>All Digital Data on Earth</strong></td>
+        <td>~1.5 &times; 10<sup>23</sup> bytes (~150 Zettabytes)</td>
+        <td>48 orders of magnitude too small</td>
+      </tr>
+      <tr>
+        <td><strong>100 TB Enterprise SSDs Needed</strong></td>
+        <td>2.34 &times; 10<sup>55</sup> drives</td>
+        <td>Weighs ~10<sup>54</sup> kg (billions of galaxies)</td>
+      </tr>
+      <tr>
+        <td><strong>Atoms in the Observable Universe</strong></td>
+        <td>~10<sup>80</sup> atoms total</td>
+        <td>Leaves only ~10<sup>10</sup> atoms per drive</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Even If You Had the Storage, You Couldn't Write It</h2>
+  <p>
+    Suppose you magically possessed a drive large enough to hold 2.34 &times; 10<sup>69</sup> bytes. Writing every sequence at <strong>1 trillion decks per second</strong> would still take <strong>2.55 &times; 10<sup>48</sup> years</strong>&mdash;more than 100 trillion trillion trillion times the current 13.8-billion-year age of the universe.
+  </p>
+
+  <h2>4. The Solution: Compute Instead of Store</h2>
+  <p>
+    Because storing the table is impossible, we trade memory for math. Using the <strong>Factoradic (Lehmer code) algorithm</strong>, any integer between <code>0</code> and <code>52! &minus; 1</code> acts as a direct coordinate. We never save the deck; we calculate its exact cards on demand in microseconds.
+  </p>
+</body>
+</html>
