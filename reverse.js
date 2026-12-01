@@ -117,14 +117,14 @@ function render() {
   pickerGrid.innerHTML = BASE_DECK.map((card) => {
     const used = pickedSet.has(card.id);
     const style = used ? 'opacity: 0.35; cursor: pointer; outline: 2px dashed var(--muted);' : 'cursor: pointer;';
-    const title = used ? 'Take back ' + card.label : 'Deal ' + card.label;
-    return '<div class="card ' + card.color + '" style="' + style + '" title="' + title + '" onclick="toggleCard(\'' + card.id + '\')">' + card.label + '<span>' + (used ? 'dealt' : '&nbsp;') + '</span></div>';
+    const title = used ? ' title="Take back ' + card.label + '"' : '';
+    return '<div class="card ' + card.color + '" style="' + style + '"' + title + ' onclick="toggleCard(\'' + card.id + '\')">' + card.label + '<span>' + (used ? 'dealt' : '&nbsp;') + '</span></div>';
   }).join('');
 
   const dealtGrid = document.getElementById('dealtGrid');
   dealtGrid.innerHTML = dealtCards.map((card, idx) =>
     '<div class="card ' + card.color + '" draggable="true" style="cursor: grab;" ' +
-    'title="Drag to reorder or click to remove ' + card.label + '" ' +
+    'title="Drag to move, or click to take back ' + card.label + '" ' +
     'onclick="toggleCard(\'' + card.id + '\')" ' +
     'ondragstart="handleDragStart(event, ' + idx + ')" ' +
     'ondragover="handleDragOver(event)" ' +

@@ -19,7 +19,6 @@
       var next = theme === 'dark' ? 'light' : 'dark';
       btn.textContent = theme === 'dark' ? '☀︎ Light' : '☾ Dark';
       btn.setAttribute('aria-label', 'Switch to ' + next + ' theme');
-      btn.title = 'Switch to ' + next + ' theme';
     }
   }
 

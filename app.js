@@ -284,7 +284,7 @@ function setPreset(type) {
   if (type === '0') input.value = '0';
   if (type === 'max') input.value = MAX_SEED.toString();
   if (type === 'seconds') input.value = '435494880000000000';
-  if (type === 'atoms') input.value = (10n ** 80n % FACTORIALS[52]).toString();
+  if (type === 'earth') input.value = (133n * 10n ** 48n).toString(); // ~1.33 × 10^50 atoms
   renderDeck(input.value, true, 'preset');
 }
 

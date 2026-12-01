@@ -24,6 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" />
   <script src="theme.js"></script>
+  <script src="tooltip.js" defer></script>
 </head>
 <body>
   <nav>
@@ -56,7 +57,7 @@
     <div class="buttons">
       <button class="track-btn" onclick="setPreset('0')" title="Deck number 0 is the deck in its original sorted order">0, the sorted deck</button>
       <button class="track-btn" onclick="setPreset('seconds')" title="About 4.35 × 10¹⁷ seconds have passed since the Big Bang">Age of the universe in seconds</button>
-      <button class="track-btn" onclick="setPreset('atoms')" title="There are about 10⁸⁰ atoms in the observable universe, more than there are decks, so this wraps around: 10⁸⁰ mod 52!">Atoms in the universe</button>
+      <button class="track-btn" onclick="setPreset('earth')" title="The Earth is made of about 1.33 × 10⁵⁰ atoms">Atoms in the Earth</button>
       <button class="track-btn" onclick="setPreset('max')" title="The biggest deck number, 52! − 1, gives the sorted deck backwards">52! &minus; 1, the reversed deck</button>
     </div>
     <div id="slowDownMsg" class="slow-down" aria-live="polite"></div>
@@ -64,8 +65,8 @@
   </div>
 
   <div id="statusBanner" class="status-banner">Shuffle, or type a number to see its deck.</div>
-  <div id="deckGrid" class="grid"></div>
   <p class="deck-how"><a id="deckHowLink" href="how.html">How did this number turn into these cards? &rarr;</a></p>
+  <div id="deckGrid" class="grid"></div>
 
   <section class="small-decks" id="small-decks">
     <h2>Start with a smaller deck</h2>

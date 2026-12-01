@@ -545,5 +545,56 @@ tr:last-child td { border-bottom: none; }
 .hw-table td { padding: 0.45rem 0.8rem; font-size: 0.9rem; }
 .hw-table .hw-n { font-family: var(--font-mono); font-size: 0.85rem; white-space: nowrap; }
 .hw-digits { color: var(--muted); font-size: 0.8em; }
-.deck-how { font-family: var(--font-ui); font-size: 0.9rem; margin: -1.75rem 0 2.5rem; }
+.deck-how { font-family: var(--font-ui); font-size: 0.9rem; margin: -0.75rem 0 1rem; }
 .deck-how a { color: var(--accent); }
+
+/* Tooltips (tooltip.js) */
+.tooltip {
+  position: fixed;
+  z-index: 1000;
+  max-width: min(18rem, calc(100vw - 16px));
+  padding: 0.5rem 0.7rem;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--surface-2-hover);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+:root[data-theme="light"] .tooltip {
+  background: #1c1917;
+  color: #f6f4ef;
+  border-color: #1c1917;
+  box-shadow: 0 6px 20px rgba(28, 25, 23, 0.25);
+}
+.tooltip.visible { opacity: 1; transform: translateY(0); }
+.tooltip.below { transform: translateY(-3px); }
+.tooltip.below.visible { transform: translateY(0); }
+.tooltip::after {
+  content: '';
+  position: absolute;
+  left: var(--arrow-x, 50%);
+  top: 100%;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  border: inherit;
+  border-width: 0 1px 1px 0;
+  transform: translate(-50%, -4px) rotate(45deg);
+}
+.tooltip.below::after {
+  top: auto;
+  bottom: 100%;
+  border-width: 1px 0 0 1px;
+  transform: translate(-50%, 4px) rotate(45deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tooltip, .tooltip.below { transition: opacity 0.12s ease; transform: none; }
+}
