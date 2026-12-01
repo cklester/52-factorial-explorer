@@ -372,3 +372,105 @@ th, td {
 }
 th { background: var(--inset); color: var(--accent); }
 tr:last-child td { border-bottom: none; }
+
+/* Small-deck explorer */
+.small-decks { margin-bottom: 2.5rem; }
+.sd-intro { max-width: 68ch; color: var(--body-text); }
+.sd-panel {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+:root[data-theme="light"] .sd-panel { border: 1px solid var(--border); }
+.sd-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-ui);
+}
+.sd-controls button {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.sd-controls button:disabled { opacity: 0.4; cursor: default; }
+.sd-controls input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.sd-controls output {
+  font-weight: 600;
+  min-width: 5.5rem;
+  text-align: right;
+}
+.sd-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 1rem 0 0.25rem;
+}
+.sd-count {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 1rem 0 0.25rem;
+}
+.sd-count #sdCount { color: var(--accent); }
+.sd-approx {
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.sd-math {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin: 0 0 1rem;
+}
+.sd-why, .sd-time, .sd-list-note { color: var(--body-text); max-width: 68ch; margin: 0.6rem 0; }
+.sd-milestone {
+  color: var(--gold);
+  font-weight: 600;
+  max-width: 68ch;
+  margin: 0.6rem 0;
+}
+.sd-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(3rem + var(--n, 4) * 2.75rem)), 1fr));
+  gap: 0.4rem 1rem;
+  max-height: 26rem;
+  overflow-y: auto;
+  padding: 0.75rem;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.sd-list.wide { grid-template-columns: 1fr; }
+.sd-order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+}
+.sd-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  min-width: 2.6rem;
+}
+.mini-card {
+  display: inline-block;
+  min-width: 1.9rem;
+  padding: 0.1rem 0.25rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  background: var(--card-face);
+  border: 1px solid var(--card-border);
+  border-radius: 4px;
+}
+.mini-card.red { color: var(--card-red); }
+.mini-card.black { color: var(--card-black); }
