@@ -14,6 +14,7 @@ const MAX_SEED = FACTORIALS[52] - 1n;
 
 let currentCanonicalSeed = '0';
 let cooldownInterval = null;
+let lastLookupTime = 0;
 
 function updateGlobalCounter(count) {
   const el = document.getElementById('globalCounter');
@@ -44,9 +45,9 @@ function seedToDeck(seed) {
   return result;
 }
 
-function startCooldownBanner() {
+function startCooldownBanner(remainingSec = 10) {
   clearInterval(cooldownInterval);
-  let secondsLeft = 10;
+  let secondsLeft = Math.max(1, Math.ceil(remainingSec));
   const banner = document.getElementById('statusBanner');
   banner.className = 'status-banner cooldown';
 
@@ -57,7 +58,7 @@ function startCooldownBanner() {
       banner.innerHTML = '<strong>Ready to record again.</strong><span class="sub">Click "Check &amp; Record Deck" to log the deck currently displayed below.</span>';
       return;
     }
-    banner.innerHTML = '<strong>Cooldown active (' + secondsLeft + 's remaining &mdash; max 1 lookup every 10 seconds).</strong><span class="sub">Your cards below updated instantly, but global view tracking is paused briefly to prevent bot spam.</span>';
+    banner.innerHTML = '<strong>Slow down &mdash; cooldown active (' + secondsLeft + 's remaining, max 1 lookup every 10 seconds).</strong><span class="sub">Your cards below updated instantly, but global view tracking is paused briefly to prevent spam.</span>';
     secondsLeft -= 1;
   };
 
@@ -66,7 +67,18 @@ function startCooldownBanner() {
 }
 
 async function recordView(seedStr) {
+  const now = Date.now();
+  const elapsed = now - lastLookupTime;
+
+  // Enforce 10-second cooldown on the client before hitting the Worker
+  if (lastLookupTime > 0 && elapsed < 10000) {
+    startCooldownBanner((10000 - elapsed) / 1000);
+    return;
+  }
+
+  lastLookupTime = now;
   clearInterval(cooldownInterval);
+
   const banner = document.getElementById('statusBanner');
   banner.className = 'status-banner';
   banner.textContent = 'Checking global view history...';
@@ -82,7 +94,7 @@ async function recordView(seedStr) {
     });
 
     if (res.status === 429) {
-      startCooldownBanner();
+      startCooldownBanner(10);
       return;
     }
 

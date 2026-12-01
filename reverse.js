@@ -19,8 +19,8 @@ for (const s of SUITS) {
 }
 
 let dealtCards = [];
+let dragSrcIndex = null;
 
-// Inverse Lehmer code: 52-card ordering -> exact BigInt seed in [0, 52! - 1]
 function deckToSeed(orderedCards) {
   const pool = BASE_DECK.map((c) => c.id);
   let seed = 0n;
@@ -34,15 +34,52 @@ function deckToSeed(orderedCards) {
   return seed;
 }
 
-function pickCard(cardId) {
-  if (dealtCards.length >= 52) return;
-  if (dealtCards.some((c) => c.id === cardId)) return;
+function toggleCard(cardId) {
+  const existingIdx = dealtCards.findIndex((c) => c.id === cardId);
+  if (existingIdx !== -1) {
+    dealtCards.splice(existingIdx, 1);
+    render();
+    return;
+  }
 
+  if (dealtCards.length >= 52) return;
   const card = BASE_DECK.find((c) => c.id === cardId);
   if (card) {
     dealtCards.push(card);
     render();
   }
+}
+
+function handleDragStart(e, idx) {
+  dragSrcIndex = idx;
+  e.dataTransfer.effectAllowed = 'move';
+  e.currentTarget.style.opacity = '0.45';
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  e.currentTarget.style.outline = '2px solid #38bdf8';
+}
+
+function handleDragLeave(e) {
+  e.currentTarget.style.outline = 'none';
+}
+
+function handleDrop(e, targetIdx) {
+  e.preventDefault();
+  e.currentTarget.style.outline = 'none';
+  if (dragSrcIndex === null || dragSrcIndex === targetIdx) return;
+
+  const [moved] = dealtCards.splice(dragSrcIndex, 1);
+  dealtCards.splice(targetIdx, 0, moved);
+  dragSrcIndex = null;
+  render();
+}
+
+function handleDragEnd(e) {
+  e.currentTarget.style.opacity = '1';
+  dragSrcIndex = null;
 }
 
 function undoLastCard() {
@@ -67,21 +104,27 @@ function render() {
   document.getElementById('progressLabel').textContent = 'Cards dealt: ' + dealtCards.length + ' / 52';
   document.getElementById('dealtCount').textContent = String(dealtCards.length);
 
-  // Render 52-card picker grid (dim already-picked cards)
   const pickerGrid = document.getElementById('pickerGrid');
   pickerGrid.innerHTML = BASE_DECK.map((card) => {
     const used = pickedSet.has(card.id);
-    const style = used ? 'opacity: 0.25; cursor: default;' : 'cursor: pointer;';
-    return '<div class="card ' + card.color + '" style="' + style + '" onclick="pickCard(\'' + card.id + '\')">' + card.label + '<span>' + (used ? 'Dealt' : 'Pick') + '</span></div>';
+    const style = used ? 'opacity: 0.35; cursor: pointer; outline: 2px dashed #64748b;' : 'cursor: pointer;';
+    const title = used ? 'Click to remove ' + card.label : 'Click to deal ' + card.label;
+    return '<div class="card ' + card.color + '" style="' + style + '" title="' + title + '" onclick="toggleCard(\'' + card.id + '\')">' + card.label + '<span>' + (used ? 'Remove' : 'Pick') + '</span></div>';
   }).join('');
 
-  // Render dealt order so far
   const dealtGrid = document.getElementById('dealtGrid');
   dealtGrid.innerHTML = dealtCards.map((card, idx) =>
-    '<div class="card ' + card.color + '">' + card.label + '<span>#' + (idx + 1) + '</span></div>'
+    '<div class="card ' + card.color + '" draggable="true" style="cursor: grab;" ' +
+    'title="Drag to reorder or click to remove ' + card.label + '" ' +
+    'onclick="toggleCard(\'' + card.id + '\')" ' +
+    'ondragstart="handleDragStart(event, ' + idx + ')" ' +
+    'ondragover="handleDragOver(event)" ' +
+    'ondragleave="handleDragLeave(event)" ' +
+    'ondrop="handleDrop(event, ' + idx + ')" ' +
+    'ondragend="handleDragEnd(event)">' +
+    card.label + '<span>#' + (idx + 1) + '</span></div>'
   ).join('');
 
-  // Show computed seed once all 52 cards are dealt
   const resultBox = document.getElementById('resultBox');
   if (dealtCards.length === 52) {
     const seedStr = deckToSeed(dealtCards).toString();
