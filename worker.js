@@ -17,7 +17,7 @@ export default {
         const { success } = await env.RATE_LIMITER.limit({ key: clientIP });
         if (!success) {
           return Response.json(
-            { error: 'Rate limit exceeded. Please wait 10 seconds between deck lookups.' },
+            { error: 'Rate limit exceeded. Please wait 2 seconds between deck lookups.' },
             { status: 429 }
           );
         }

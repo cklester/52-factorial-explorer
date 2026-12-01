@@ -45,12 +45,12 @@
     <label for="seedInput"><strong>Integer Seed (Base 10 &mdash; up to 68 digits):</strong></label>
     <textarea id="seedInput" rows="3" spellcheck="false">0</textarea>
     <div class="buttons">
-      <button class="primary" onclick="randomSeed()">Generate Random Unseen Deck</button>
-      <button class="secondary" onclick="checkCurrentSeed()">Check &amp; Record Deck</button>
-      <button onclick="setPreset('0')">0 (Sorted)</button>
-      <button onclick="setPreset('atoms')">Atoms in Universe</button>
-      <button onclick="setPreset('seconds')">Age of Universe (sec)</button>
-      <button onclick="setPreset('max')">52! &minus; 1 (Reversed)</button>
+      <button class="primary track-btn" id="randomBtn" onclick="randomSeed()">Generate Random Unseen Deck</button>
+      <button class="secondary track-btn" onclick="checkCurrentSeed()">Check &amp; Record Deck</button>
+      <button class="track-btn" onclick="setPreset('0')">0 (Sorted)</button>
+      <button class="track-btn" onclick="setPreset('atoms')">Atoms in Universe</button>
+      <button class="track-btn" onclick="setPreset('seconds')">Age of Universe (sec)</button>
+      <button class="track-btn" onclick="setPreset('max')">52! &minus; 1 (Reversed)</button>
       <button onclick="copyLink()">Copy Share Link</button>
     </div>
     <div id="errorMsg" class="error"></div>

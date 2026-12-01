@@ -18,7 +18,7 @@ Every time you thoroughly shuffle a standard 52-card deck, you are almost certai
 * **Reverse Lookup (`reverse.html`):** Build a custom pattern or deal out a physical shuffled deck card-by-card—complete with toggle-to-remove and drag-and-drop reordering—to calculate its exact 68-digit seed via the inverse Lehmer code, with an optional self-reported flag for real physical shuffles.
 * **Unbiased 226-Bit Randomness:** Uses `crypto.getRandomValues()` with rejection sampling across 232 bits so every single one of the 52! decks has an equal probability of appearing.
 * **Global View & Discovery Counter:** A Cloudflare Worker backed by Workers KV records only the seeds visitors actually view, letting you know if you are the first person on the site to discover that sequence while updating a live total of unique decks discovered.
-* **Human-Only Rate Limiting:** Enforces a strict **1 lookup per 10 seconds per IP** cooldown via Cloudflare's native Rate Limiting binding (plus client-side cooldown timers and `localStorage` deduplication) to prevent bot spam while keeping local card previews instant.
+* **Human-Only Rate Limiting:** Enforces a **2-second cooldown** between lookups: the client disables all deck buttons with a countdown, and Cloudflare's native Rate Limiting binding caps each IP at 5 lookups per 10 seconds (plus `localStorage` deduplication) to prevent bot spam while keeping local card previews instant.
 * **Multi-Page Deep Dives:** Includes companion articles on the hardware physics of storing 52! (`storage.html`) and other deterministic explorers (`innumerables.html`), plus shareable `#seed=...` URLs.
 
 ## Local Development

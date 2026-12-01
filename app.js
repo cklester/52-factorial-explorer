@@ -13,8 +13,9 @@ for (let i = 1n; i <= 52n; i++) {
 const MAX_SEED = FACTORIALS[52] - 1n;
 
 let currentCanonicalSeed = '0';
+const COOLDOWN_MS = 2000;
 let cooldownInterval = null;
-let lastLookupTime = 0;
+let cooldownUntil = 0;
 
 function updateGlobalCounter(count) {
   const el = document.getElementById('globalCounter');
@@ -45,38 +46,50 @@ function seedToDeck(seed) {
   return result;
 }
 
-function startCooldownBanner(remainingSec = 10) {
-  clearInterval(cooldownInterval);
-  let secondsLeft = Math.max(1, Math.ceil(remainingSec));
-  const banner = document.getElementById('statusBanner');
-  banner.className = 'status-banner cooldown';
+function isCoolingDown() {
+  return Date.now() < cooldownUntil;
+}
 
-  const updateText = () => {
-    if (secondsLeft <= 0) {
+// Disables every button that would record a deck view, and shows a countdown
+// on the primary button, until the cooldown ends.
+function startCooldown(ms = COOLDOWN_MS) {
+  clearInterval(cooldownInterval);
+  cooldownUntil = Math.max(cooldownUntil, Date.now() + ms);
+  const total = cooldownUntil - Date.now();
+
+  const buttons = document.querySelectorAll('button.track-btn');
+  const randomBtn = document.getElementById('randomBtn');
+  if (!randomBtn.dataset.label) randomBtn.dataset.label = randomBtn.textContent;
+
+  buttons.forEach((btn) => {
+    btn.disabled = true;
+    btn.style.setProperty('--cooldown-ms', total + 'ms');
+    btn.classList.remove('cooling');
+    void btn.offsetWidth; // restart the drain animation
+    btn.classList.add('cooling');
+  });
+
+  const tick = () => {
+    const left = cooldownUntil - Date.now();
+    if (left <= 0) {
       clearInterval(cooldownInterval);
-      banner.className = 'status-banner';
-      banner.innerHTML = '<strong>Ready to record again.</strong><span class="sub">Click "Check &amp; Record Deck" to log the deck currently displayed below.</span>';
+      buttons.forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove('cooling');
+      });
+      randomBtn.textContent = randomBtn.dataset.label;
       return;
     }
-    banner.innerHTML = '<strong>Slow down &mdash; cooldown active (' + secondsLeft + 's remaining, max 1 lookup every 10 seconds).</strong><span class="sub">Your cards below updated instantly, but global view tracking is paused briefly to prevent spam.</span>';
-    secondsLeft -= 1;
+    randomBtn.textContent = 'Next deck in ' + (left / 1000).toFixed(1) + 's';
   };
 
-  updateText();
-  cooldownInterval = setInterval(updateText, 1000);
+  tick();
+  cooldownInterval = setInterval(tick, 100);
 }
 
 async function recordView(seedStr, source = 'generator') {
-  const now = Date.now();
-  const elapsed = now - lastLookupTime;
-
-  if (lastLookupTime > 0 && elapsed < 10000) {
-    startCooldownBanner((10000 - elapsed) / 1000);
-    return;
-  }
-
-  lastLookupTime = now;
-  clearInterval(cooldownInterval);
+  if (isCoolingDown()) return;
+  startCooldown();
 
   const banner = document.getElementById('statusBanner');
   banner.className = 'status-banner';
@@ -93,7 +106,9 @@ async function recordView(seedStr, source = 'generator') {
     });
 
     if (res.status === 429) {
-      startCooldownBanner(10);
+      startCooldown(COOLDOWN_MS);
+      banner.className = 'status-banner cooldown';
+      banner.innerHTML = '<strong>Slow down &mdash; this deck was not recorded.</strong><span class="sub">Too many lookups in a short time. Wait a moment, then click "Check &amp; Record Deck".</span>';
       return;
     }
 
@@ -160,7 +175,6 @@ function renderDeck(seedStr, shouldTrack = false, source = 'generator') {
   if (shouldTrack) {
     recordView(currentCanonicalSeed, source);
   } else {
-    clearInterval(cooldownInterval);
     const banner = document.getElementById('statusBanner');
     banner.className = 'status-banner';
     banner.innerHTML = '<strong>Previewing deck locally.</strong><span class="sub">Click <strong>"Check &amp; Record Deck"</strong> when you are finished typing to check if anyone has ever seen it.</span>';
@@ -169,11 +183,13 @@ function renderDeck(seedStr, shouldTrack = false, source = 'generator') {
 }
 
 function checkCurrentSeed() {
+  if (isCoolingDown()) return;
   const input = document.getElementById('seedInput');
   renderDeck(input.value, true, 'manual');
 }
 
 function setPreset(type) {
+  if (isCoolingDown()) return;
   const input = document.getElementById('seedInput');
   if (type === '0') input.value = '0';
   if (type === 'max') input.value = MAX_SEED.toString();
@@ -183,6 +199,7 @@ function setPreset(type) {
 }
 
 function randomSeed() {
+  if (isCoolingDown()) return;
   const bytes = new Uint8Array(29);
   let candidate;
   do {
