@@ -78,6 +78,7 @@ function startCooldown(ms = COOLDOWN_MS) {
         btn.classList.remove('cooling');
       });
       randomBtn.textContent = randomBtn.dataset.label;
+      hideSlowDown();
       return;
     }
     randomBtn.textContent = 'Next deck in ' + (left / 1000).toFixed(1) + 's';
@@ -91,9 +92,15 @@ function startCooldown(ms = COOLDOWN_MS) {
 const DECK_COUNT = Number(FACTORIALS[52]); // ~8.07e67
 const AGE_OF_UNIVERSE_YEARS = 1.38e10;
 const SECONDS_PER_YEAR = 31557600;
-const CLICK_WINDOW_MS = 4000;
+const CLICK_WINDOW_MS = COOLDOWN_MS;
 let recentClicks = [];
-let slowDownTimer = null;
+let slowDownShown = false; // only one message per cooldown
+let decksSeenThisVisit = 0;
+
+function hideSlowDown() {
+  slowDownShown = false;
+  document.getElementById('slowDownMsg').classList.remove('show');
+}
 
 function noteClick() {
   const now = Date.now();
@@ -113,7 +120,8 @@ function sci(x) {
 }
 
 function tooFast() {
-  if (recentClicks.length < 2) return;
+  if (slowDownShown || recentClicks.length < 2) return;
+  slowDownShown = true;
   const span = (recentClicks[recentClicks.length - 1] - recentClicks[0]) / 1000;
   const rate = Math.max((recentClicks.length - 1) / Math.max(span, 0.1), 0.5);
   const years = DECK_COUNT / rate / SECONDS_PER_YEAR;
@@ -124,17 +132,20 @@ function tooFast() {
     'Slow down! At ' + rateText + ' clicks a second, you’d see every possible deck in just ' + sci(years) + ' years.',
     'Whoa there! At this pace, finishing all 52! decks takes ' + sci(universes) + ' times the age of the universe.',
     'Easy, speedy! ' + rateText + ' clicks/sec → done in only ' + sci(years) + ' years. Not decades. Not centuries. Not millennia.',
-    'Patience! Even clicking this fast, the last stars will burn out (about 10¹⁴ years from now) ' + sci(years / 1e14) + ' times over before you see them all.'
+    'Patience! Even clicking this fast, the last stars will burn out (about 10¹⁴ years from now) ' + sci(years / 1e14) + ' times over before you see them all.',
+    'Leave some for the rest of us! There are only ' + sci(DECK_COUNT) + ' decks to go around.',
+    'Hey, deck hog! Other people want to discover unseen decks too.',
+    'Save some shuffles for everyone else! You’ve already seen ' + sci(decksSeenThisVisit / DECK_COUNT * 100) + '% of them this visit.',
+    'Easy there, hoarder! Even if all 8 billion people on Earth clicked this fast, it’d still take ' + sci(years / 8e9) + ' years.'
   ];
 
   const el = document.getElementById('slowDownMsg');
-  const current = Number(el.dataset.line || -1);
+  // Start at a random line so returning visitors don't always see the same one first.
+  const current = Number(el.dataset.line ?? Math.floor(Math.random() * lines.length) - 1);
   const next = (current + 1) % lines.length;
   el.dataset.line = next;
   el.textContent = lines[next];
   el.classList.add('show');
-  clearTimeout(slowDownTimer);
-  slowDownTimer = setTimeout(() => el.classList.remove('show'), 4000);
 }
 
 function blockedByCooldown() {
@@ -147,6 +158,7 @@ function blockedByCooldown() {
 async function recordView(seedStr, source = 'generator') {
   if (isCoolingDown()) return;
   startCooldown();
+  decksSeenThisVisit += 1;
 
   const banner = document.getElementById('statusBanner');
   banner.className = 'status-banner';
