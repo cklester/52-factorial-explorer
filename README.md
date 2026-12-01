@@ -9,7 +9,7 @@ Every time you thoroughly shuffle a standard 52-card deck, you are almost certai
 ## Mind-Bending Numbers
 
 * **Total Permutations (52!):** `80,658,175,170,943,878,571,660,636,856,403,766,975,289,505,440,883,277,824,000,000,000` (~8.07 × 10⁶⁷)
-* **Impossible to Store:** Representing a single deck takes ~226 bits (29 bytes). Storing every possible deck would require **~2.34 × 10⁶⁹ bytes**—far exceeding the ~10⁸⁰ atoms in the observable universe if every atom were a storage drive.
+* **Impossible to Store:** Representing a single deck takes ~226 bits (29 bytes). Storing every possible deck would require **~2.34 × 10⁶⁹ bytes**—even at one bit per atom, that's the atoms of ~10²⁰ Earths, and built from today's SSDs the drives would outweigh all the ordinary matter in the observable universe.
 * **Unseen in Physical Reality:** Even if all ~100 billion humans who have ever lived shuffled a deck once every second since the Big Bang (13.8 billion years ago), humanity would have produced only **~4.35 × 10²⁸ shuffles**—less than 0.0000000000000000000000000000000000001% of all combinations.
 
 ## Features
