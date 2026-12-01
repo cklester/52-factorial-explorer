@@ -13,11 +13,11 @@
   <meta property="og:title" content="SoManyDecks.com — Explore All 52! Ways to Order a Deck" />
   <meta property="og:description" content="There are 8.07 × 10⁶⁷ ways to shuffle a deck of cards. Generate a unique deck sequence that has almost certainly never existed before in the physical universe." />
   <meta property="og:url" content="https://somanydecks.com" />
-  <meta property="og:image" content="https://somanydecks.comog-preview.png" />
+  <meta property="og:image" content="https://somanydecks.com/og-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="SoManyDecks.com — 52! Deck Permutation Explorer" />
   <meta name="twitter:description" content="Explore the 8.07 × 10⁶⁷ possible orderings of a standard 52-card deck and discover configurations never seen before." />
-  <meta name="twitter:image" content="https://somanydecks.comog-preview.png" />
+  <meta name="twitter:image" content="https://somanydecks.com/og-preview.png" />
 
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -48,7 +48,7 @@
       <button class="primary track-btn" id="randomBtn" onclick="randomSeed()">Generate Random Unseen Deck</button>
       <button class="secondary track-btn" onclick="checkCurrentSeed()">Check &amp; Record Deck</button>
       <button class="track-btn" onclick="setPreset('0')">0 (Sorted)</button>
-      <button class="track-btn" onclick="setPreset('atoms')">Atoms in Universe</button>
+      <button class="track-btn" onclick="setPreset('atoms')" title="There are more atoms in the observable universe (~10^80) than decks (~8.07 x 10^67), so this wraps 10^80 around: 10^80 mod 52!">Atoms in Universe (mod 52!)</button>
       <button class="track-btn" onclick="setPreset('seconds')">Age of Universe (sec)</button>
       <button class="track-btn" onclick="setPreset('max')">52! &minus; 1 (Reversed)</button>
       <button onclick="copyLink()">Copy Share Link</button>

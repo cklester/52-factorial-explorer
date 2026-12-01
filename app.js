@@ -20,7 +20,8 @@ let cooldownUntil = 0;
 function updateGlobalCounter(count) {
   const el = document.getElementById('globalCounter');
   if (!el || typeof count !== 'number') return;
-  el.textContent = 'Unique decks discovered on SoManyDecks.com: ' + count.toLocaleString() + ' out of 8.07 \u00d7 10\u2076\u2077 (0.0000000000000000000000000000000000000000000000000000000000000001%)';
+  const pct = count > 0 ? sci((count * 100) / Number(FACTORIALS[52])) + '%' : '0%';
+  el.textContent = 'Unique decks discovered on SoManyDecks.com: ' + count.toLocaleString() + ' out of 8.07 \u00d7 10\u2076\u2077 (' + pct + ')';
 }
 
 function buildBaseDeck() {
