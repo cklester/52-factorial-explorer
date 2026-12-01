@@ -1,8 +1,10 @@
-# 52! Deck Permutation Explorer
+# SoManyDecks.com — 52! Deck Permutation Explorer
+
+**Live Site:** [https://somanydecks.com](https://somanydecks.com)
 
 Every time you thoroughly shuffle a standard 52-card deck, you are almost certainly creating an arrangement of cards that has **never existed before in the history of the universe**.
 
-This lightweight, zero-build web app lets you explore the astronomical scale of **52 factorial (52!)** by mapping any integer from `0` to `52! − 1` directly to its exact, unique deck ordering—and tracks whether anyone else on the site has ever seen that exact configuration.
+**SoManyDecks.com** is a lightweight, zero-build web app that lets you explore the astronomical scale of **52 factorial (52!)** by mapping any integer from `0` to `52! − 1` directly to its exact, unique deck ordering—and tracks whether anyone else on the site has ever seen that exact configuration.
 
 ## Mind-Bending Numbers
 
@@ -14,35 +16,22 @@ This lightweight, zero-build web app lets you explore the astronomical scale of 
 
 * **Factoradic (Lehmer Code) Mapping:** Treats any integer seed up to 68 digits as an exact coordinate in the factorial number system (`0!` through `51!`) to reconstruct its 52-card sequence on the fly using JavaScript `BigInt`.
 * **Unbiased 226-Bit Randomness:** Uses `crypto.getRandomValues()` with rejection sampling across 232 bits so every single one of the 52! decks has an equal probability of appearing.
-* **Global View Tracking:** A Cloudflare Pages Function backed by Workers KV records only the seeds visitors actually view, letting you know if you are the first person on the site to discover that sequence.
+* **Global View & Discovery Counter:** A Cloudflare Worker backed by Workers KV records only the seeds visitors actually view, letting you know if you are the first person on the site to discover that sequence while updating a live total of unique decks discovered.
 * **Human-Only Rate Limiting:** Enforces a strict **1 lookup per 10 seconds per IP** cooldown via Cloudflare's native Rate Limiting binding (plus `localStorage` deduplication) to prevent bot spam while keeping local card previews instant.
-* **Shareable URLs & Hardware Deep Dive:** Syncs seeds to the URL hash (`#seed=...`) for direct sharing and includes a dedicated `storage.html` page breaking down the information theory and physical limits of storing 52!.
+* **Multi-Page Deep Dives:** Includes companion articles on the hardware physics of storing 52! (`storage.html`) and other deterministic explorers (`innumerables.html`), plus shareable `#seed=...` URLs.
 
-## Project Structure
-
-```text
-├── index.html              # Interactive 52! deck generator & scale overview
-├── storage.html            # Deep-dive article on why storing 52! is impossible
-├── style.css               # Shared dark-mode styles and navigation bar
-├── app.js                  # Factoradic BigInt math, presets, and API client
-├── wrangler.toml           # Cloudflare Pages, KV, and rate-limiter config
-└── functions/
-    └── api/
-        └── track.js        # Serverless view counter and validation endpoint
-```
-
-## Local Development (Windows / macOS / Linux)
+## Local Development
 
 1. Ensure [Node.js](https://nodejs.org) is installed.
-2. Run Cloudflare's local Pages emulator from the project root:
+2. Run Cloudflare's local Worker emulator from the project root:
    ```bash
-   npx wrangler pages dev . --kv DECK_VIEWS
+   npx wrangler dev
    ```
-3. Open `http://localhost:8788` in your browser.
+3. Open the local URL printed in your terminal (typically `http://localhost:8787`).
 
-## Deploying to Cloudflare Pages
+## Deployment
 
-1. Push this repository to GitHub.
-2. In the **Cloudflare Dashboard**, go to **Storage & Databases → KV** and create a namespace named `deck-views`.
-3. Paste your KV Namespace ID into `wrangler.toml` under `[[kv_namespaces]]`.
-4. Go to **Compute (Workers & Pages) → Create → Pages → Connect to Git**, select your repository, leave the build command blank, and set the build output directory to `/`.
+This repository deploys automatically to **Cloudflare Workers (with Static Assets)** on every push to `main`:
+
+1. Create a Workers KV namespace named `deck-views` in the Cloudflare Dashboard and add its ID to `wrangler.toml`.
+2. Connect the GitHub repository in **Cloudflare Dashboard → Workers & Pages → Create application** using `npx wrangler deploy` as the deploy command.
