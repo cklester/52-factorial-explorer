@@ -66,11 +66,10 @@ function startCooldownBanner(remainingSec = 10) {
   cooldownInterval = setInterval(updateText, 1000);
 }
 
-async function recordView(seedStr) {
+async function recordView(seedStr, source = 'generator') {
   const now = Date.now();
   const elapsed = now - lastLookupTime;
 
-  // Enforce 10-second cooldown on the client before hitting the Worker
   if (lastLookupTime > 0 && elapsed < 10000) {
     startCooldownBanner((10000 - elapsed) / 1000);
     return;
@@ -90,7 +89,7 @@ async function recordView(seedStr) {
     const res = await fetch('/api/track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ seed: seedStr, alreadyViewed })
+      body: JSON.stringify({ seed: seedStr, alreadyViewed, source })
     });
 
     if (res.status === 429) {
@@ -114,19 +113,26 @@ async function recordView(seedStr) {
       localStorage.setItem('seen_decks', JSON.stringify(seenList));
     }
 
+    let sourceNote = '';
+    if (data.isPhysical) {
+      sourceNote = ' <em>(Self-reported real physical shuffle via Reverse Lookup)</em>';
+    } else if (data.viaReverse) {
+      sourceNote = ' <em>(Sequence arranged via Reverse Lookup)</em>';
+    }
+
     if (data.isFirstEver) {
       banner.className = 'status-banner first-ever';
-      banner.innerHTML = '<strong>You are the only person on this site to have ever seen this deck configuration!</strong><span class="sub">Given 52! possibilities, it is also virtually certain no human has ever shuffled this exact order in physical reality.</span>';
+      banner.innerHTML = '<strong>You are the only person on this site to have ever seen this deck configuration!</strong>' + sourceNote + '<span class="sub">Given 52! possibilities, it is also virtually certain no human has ever shuffled this exact order in physical reality.</span>';
     } else {
       const plural = data.views === 1 ? 'time' : 'times';
-      banner.innerHTML = '<strong>Viewed ' + data.views.toLocaleString() + ' ' + plural + ' on this site.</strong><span class="sub">Try generating a random 226-bit seed to discover a configuration no one has ever seen.</span>';
+      banner.innerHTML = '<strong>Viewed ' + data.views.toLocaleString() + ' ' + plural + ' on this site.</strong>' + sourceNote + '<span class="sub">Try generating a random 226-bit seed to discover a configuration no one has ever seen.</span>';
     }
   } catch (e) {
     banner.textContent = 'Offline mode: view counter unavailable.';
   }
 }
 
-function renderDeck(seedStr, shouldTrack = false) {
+function renderDeck(seedStr, shouldTrack = false, source = 'generator') {
   const errorEl = document.getElementById('errorMsg');
   const cleaned = seedStr.replace(/[\s,_]/g, '');
 
@@ -143,7 +149,7 @@ function renderDeck(seedStr, shouldTrack = false) {
 
   currentCanonicalSeed = seed.toString();
   errorEl.textContent = '';
-  history.replaceState(null, '', '#seed=' + currentCanonicalSeed);
+  history.replaceState(null, '', window.location.pathname + '#seed=' + currentCanonicalSeed);
 
   const deck = seedToDeck(seed);
   const grid = document.getElementById('deckGrid');
@@ -152,7 +158,7 @@ function renderDeck(seedStr, shouldTrack = false) {
   ).join('');
 
   if (shouldTrack) {
-    recordView(currentCanonicalSeed);
+    recordView(currentCanonicalSeed, source);
   } else {
     clearInterval(cooldownInterval);
     const banner = document.getElementById('statusBanner');
@@ -164,7 +170,7 @@ function renderDeck(seedStr, shouldTrack = false) {
 
 function checkCurrentSeed() {
   const input = document.getElementById('seedInput');
-  renderDeck(input.value, true);
+  renderDeck(input.value, true, 'manual');
 }
 
 function setPreset(type) {
@@ -173,7 +179,7 @@ function setPreset(type) {
   if (type === 'max') input.value = MAX_SEED.toString();
   if (type === 'seconds') input.value = '435494880000000000';
   if (type === 'atoms') input.value = (10n ** 80n % FACTORIALS[52]).toString();
-  renderDeck(input.value, true);
+  renderDeck(input.value, true, 'preset');
 }
 
 function randomSeed() {
@@ -189,7 +195,7 @@ function randomSeed() {
 
   const input = document.getElementById('seedInput');
   input.value = candidate.toString();
-  renderDeck(input.value, true);
+  renderDeck(input.value, true, 'random');
 }
 
 function copyLink() {
@@ -208,16 +214,19 @@ document.getElementById('seedInput').addEventListener('keydown', (e) => {
   }
 });
 
-// Load initial global stats
 fetch('/api/stats')
   .then((r) => r.json())
   .then((d) => updateGlobalCounter(d.totalUnique))
   .catch(() => {});
 
+const urlParams = new URLSearchParams(window.location.search);
+const srcParam = urlParams.get('src');
+const initialSource = (srcParam === 'physical' || srcParam === 'reverse') ? srcParam : 'link';
 const hashMatch = window.location.hash.match(/seed=(\d+)/);
+
 if (hashMatch) {
   document.getElementById('seedInput').value = hashMatch[1];
-  renderDeck(hashMatch[1], true);
+  renderDeck(hashMatch[1], true, initialSource);
 } else {
   randomSeed();
 }

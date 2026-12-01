@@ -6,13 +6,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Lightweight GET endpoint for initial site-wide counter
     if (url.pathname === '/api/stats' && request.method === 'GET') {
       const totalVal = await env.DECK_VIEWS.get('stats:total_unique');
       return Response.json({ totalUnique: totalVal ? parseInt(totalVal, 10) : 0 });
     }
 
-    // Handle API tracking route
     if (url.pathname === '/api/track' && request.method === 'POST') {
       const clientIP = request.headers.get('CF-Connecting-IP') || 'unknown';
       if (env.RATE_LIMITER) {
@@ -43,17 +41,38 @@ export default {
           env.DECK_VIEWS.get('stats:total_unique')
         ]);
 
-        const previousViews = currentVal ? parseInt(currentVal, 10) : 0;
-        let totalUnique = totalVal ? parseInt(totalVal, 10) : 0;
+        let record = { views: 0, viaReverse: false, isPhysical: false };
+        if (currentVal) {
+          record = currentVal.startsWith('{')
+            ? { isPhysical: false, ...JSON.parse(currentVal) }
+            : { views: parseInt(currentVal, 10), viaReverse: false, isPhysical: false };
+        }
 
+        let totalUnique = totalVal ? parseInt(totalVal, 10) : 0;
+        const isFirstEver = record.views === 0;
         const alreadyCounted = Boolean(body.alreadyViewed);
-        const newViews = alreadyCounted && previousViews > 0 ? previousViews : previousViews + 1;
+        const fromReverse = body.source === 'reverse' || body.source === 'physical';
+        const fromPhysical = body.source === 'physical';
+
+        let dirty = false;
+        if (!alreadyCounted || isFirstEver) {
+          record.views += 1;
+          dirty = true;
+        }
+        if (fromReverse && !record.viaReverse) {
+          record.viaReverse = true;
+          dirty = true;
+        }
+        if (fromPhysical && !record.isPhysical) {
+          record.isPhysical = true;
+          dirty = true;
+        }
 
         const writes = [];
-        if (!alreadyCounted || previousViews === 0) {
-          writes.push(env.DECK_VIEWS.put(key, String(newViews)));
+        if (dirty) {
+          writes.push(env.DECK_VIEWS.put(key, JSON.stringify(record)));
         }
-        if (previousViews === 0) {
+        if (isFirstEver) {
           totalUnique += 1;
           writes.push(env.DECK_VIEWS.put('stats:total_unique', String(totalUnique)));
         }
@@ -61,8 +80,10 @@ export default {
 
         return Response.json({
           seed: seedStr,
-          views: newViews,
-          isFirstEver: newViews === 1,
+          views: record.views,
+          isFirstEver: record.views === 1,
+          viaReverse: record.viaReverse,
+          isPhysical: record.isPhysical,
           totalUnique
         });
       } catch (err) {

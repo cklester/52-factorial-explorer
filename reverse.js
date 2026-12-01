@@ -90,6 +90,8 @@ function undoLastCard() {
 
 function resetPicker() {
   dealtCards = [];
+  const cb = document.getElementById('physicalCheck');
+  if (cb) cb.checked = false;
   render();
 }
 
@@ -97,6 +99,13 @@ function copyReverseSeed() {
   const val = document.getElementById('computedSeed').value;
   navigator.clipboard.writeText(val);
   alert('68-digit seed copied!');
+}
+
+function updateExplorerLink() {
+  const seedStr = document.getElementById('computedSeed').value;
+  const isPhysical = document.getElementById('physicalCheck').checked;
+  const src = isPhysical ? 'physical' : 'reverse';
+  document.getElementById('openInExplorer').href = 'index.html?src=' + src + '#seed=' + seedStr;
 }
 
 function render() {
@@ -129,7 +138,7 @@ function render() {
   if (dealtCards.length === 52) {
     const seedStr = deckToSeed(dealtCards).toString();
     document.getElementById('computedSeed').value = seedStr;
-    document.getElementById('openInExplorer').href = 'index.html#seed=' + seedStr;
+    updateExplorerLink();
     resultBox.className = 'status-banner first-ever';
     resultBox.style.display = 'block';
   } else {
