@@ -38,7 +38,11 @@ nav .brand {
   color: var(--text);
   text-decoration: none;
   font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
+nav .brand-icon { display: block; width: 28px; height: 28px; flex-shrink: 0; }
 nav .links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 nav .links a {
   color: var(--muted);
