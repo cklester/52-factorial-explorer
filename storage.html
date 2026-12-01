@@ -30,6 +30,7 @@
     <a href="index.html" class="brand"><img src="favicon.svg" alt="" width="28" height="28" class="brand-icon" />SoManyDecks.com</a>
     <div class="links">
       <a href="index.html">Shuffle</a>
+      <a href="how.html">How it works</a>
       <a href="reverse.html">Find your number</a>
       <a href="storage.html" class="active">Why not store them?</a>
       <a href="innumerables.html">More huge spaces</a>
@@ -38,7 +39,7 @@
 
   <h1>Why not just store every deck?</h1>
   <p class="lede">
-    Because there isn't enough universe. Even packed down to 29 bytes each, all 52! decks would take <strong>2.34 &times; 10<sup>69</sup> bytes</strong>. Store one bit on every atom and you'd need the atoms of about <strong>10<sup>20</sup> Earths</strong>. Build it out of today's SSDs and the drives would outweigh all the ordinary matter in the observable universe.
+    Because nothing we know how to build could hold them, or write them all in any amount of time that means anything to us. Even packed down to 29 bytes each, all 52! decks would take <strong>2.34 &times; 10<sup>69</sup> bytes</strong>. In principle the universe has enough atoms: at one bit per atom, you'd need the atoms of about <strong>10<sup>20</sup> Earths</strong>, a tiny fraction of what's out there. But build it from today's SSDs and the drives would outweigh all the ordinary matter in the observable universe. And even if you had the drive, filling it would take vastly longer than the universe has existed.
   </p>
 
   <section class="prose">
@@ -94,14 +95,28 @@
   </table>
 
   <section class="prose">
-    <h2>Even with the space, you couldn't fill it</h2>
+    <h2>Even with the space, filling it would take unimaginably long</h2>
     <p>
       Say you had the drive anyway. Writing a trillion decks a second, you'd finish in 2.55 &times; 10<sup>48</sup> years. The universe is 13.8 billion years old, so that's more than 100 trillion trillion trillion times as long as everything has existed.
     </p>
 
+    <h2>What if only physics stood in the way?</h2>
+    <p>
+      Everything above assumes machines like ours. The laws of physics are far more forgiving. Suppose you had until the heat death of the universe, often estimated at around 10<sup>100</sup> years from now, and machines as good as physics allows. The whole list is about 1.9 &times; 10<sup>70</sup> bits (the 2.34 &times; 10<sup>69</sup> bytes from above).
+    </p>
+    <ul>
+      <li><strong>Time stops being a problem.</strong> Even at one deck a second, you'd finish in about 2.6 &times; 10<sup>60</sup> years, long before the heat death.</li>
+      <li><strong>Speed.</strong> The fastest any matter can process information (Bremermann's limit) is about 1.36 &times; 10<sup>50</sup> bits per second for each kilogram. A one-ton machine running at that limit would write the whole list in about 4 billion years, less than the age of the Earth.</li>
+      <li><strong>Energy.</strong> The least energy it can take to set a bit (Landauer's limit), at today's cosmic background temperature of 2.7&nbsp;K, adds up to about 5 &times; 10<sup>47</sup> joules. That's roughly what 4,000 Suns give off over their whole lives. It's a lot, but small for a galaxy of a hundred billion stars, and it gets cheaper as the universe cools.</li>
+      <li><strong>Space.</strong> The most information a region of space can hold (the holographic bound) depends on its surface area. All 1.9 &times; 10<sup>70</sup> bits would fit in a black hole about two meters across, with about a third of Jupiter's mass. You could never read them back out, but that's the ultimate limit.</li>
+    </ul>
+    <p>
+      The catches are real, though. Nobody knows how to build anything close to these limits; today's hardware is more than 30 orders of magnitude away. Stars stop forming in about 10<sup>14</sup> years, so easy energy runs out long before the heat death. And if protons decay (experiments say not for at least 10<sup>34</sup> years, if ever), ordinary matter wouldn't last forever either. So storing every deck isn't forbidden by physics. It's just impossible with anything we can imagine building.
+    </p>
+
     <h2>So compute instead</h2>
     <p>
-      If you can't store the list, don't. Give every deck a number from 0 to 52! &minus; 1, and work out its cards from that number whenever someone asks. That's what this site does. The method is called the Lehmer code (<a href="innumerables.html#how-it-works">here's how it works</a>), and it takes microseconds.
+      If you can't store the list, don't. Give every deck a number from 0 to 52! &minus; 1, and work out its cards from that number whenever someone asks. That's what this site does. The method is called the Lehmer code (<a href="how.html">here's how it works</a>), and it takes microseconds.
     </p>
   </section>
 </body>

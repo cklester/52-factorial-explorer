@@ -253,6 +253,8 @@ function renderDeck(seedStr, shouldTrack = false, source = 'generator') {
   currentCanonicalSeed = seed.toString();
   errorEl.textContent = '';
   history.replaceState(null, '', window.location.pathname + '#seed=' + currentCanonicalSeed);
+  const howLink = document.getElementById('deckHowLink');
+  if (howLink) howLink.href = 'how.html?seed=' + currentCanonicalSeed;
 
   const deck = seedToDeck(seed);
   const grid = document.getElementById('deckGrid');

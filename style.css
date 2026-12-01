@@ -474,3 +474,76 @@ tr:last-child td { border-bottom: none; }
 }
 .mini-card.red { color: var(--card-red); }
 .mini-card.black { color: var(--card-black); }
+
+/* How it works */
+.hw-rule {
+  border-left: 4px solid var(--accent);
+  padding: 0.4rem 0 0.4rem 1rem;
+  font-size: 1.1rem;
+  color: var(--text) !important;
+}
+.hw-panel { margin-bottom: 1rem; }
+.hw-steps {
+  list-style: none;
+  counter-reset: hwstep;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.hw-steps li {
+  counter-increment: hwstep;
+  position: relative;
+  padding: 0.75rem 0.9rem 0.75rem 2.6rem;
+  background: var(--inset);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.hw-steps li::before {
+  content: counter(hwstep);
+  position: absolute;
+  left: 0.85rem;
+  top: 0.7rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--accent);
+}
+.hw-pool { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+.hw-label {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  color: var(--muted);
+  min-width: 5.5rem;
+}
+.hw-math {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  margin: 0.5rem 0 0.3rem;
+}
+.hw-math strong { color: var(--accent); font-weight: 500; }
+.hw-take { color: var(--body-text); }
+.hw-result {
+  font-size: 1.1rem;
+  margin: 1rem 0 0;
+  color: var(--text);
+}
+.mini-card.skipped { opacity: 0.4; text-decoration: line-through; }
+.mini-card.picked { outline: 2px solid var(--accent); outline-offset: 1px; }
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--accent);
+  padding: 0.55rem 0.5rem;
+  text-decoration: none;
+}
+.button-link:hover { text-decoration: underline; }
+.table-scroll { overflow-x: auto; margin: 1.25rem 0; }
+.table-scroll table { margin: 0; min-width: 640px; }
+.hw-table td { padding: 0.45rem 0.8rem; font-size: 0.9rem; }
+.hw-table .hw-n { font-family: var(--font-mono); font-size: 0.85rem; white-space: nowrap; }
+.hw-digits { color: var(--muted); font-size: 0.8em; }
+.deck-how { font-family: var(--font-ui); font-size: 0.9rem; margin: -1.75rem 0 2.5rem; }
+.deck-how a { color: var(--accent); }
