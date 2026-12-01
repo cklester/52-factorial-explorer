@@ -62,7 +62,7 @@ function startCooldown(ms = COOLDOWN_MS) {
   if (!randomBtn.dataset.label) randomBtn.dataset.label = randomBtn.textContent;
 
   buttons.forEach((btn) => {
-    btn.disabled = true;
+    btn.setAttribute('aria-disabled', 'true');
     btn.style.setProperty('--cooldown-ms', total + 'ms');
     btn.classList.remove('cooling');
     void btn.offsetWidth; // restart the drain animation
@@ -74,7 +74,7 @@ function startCooldown(ms = COOLDOWN_MS) {
     if (left <= 0) {
       clearInterval(cooldownInterval);
       buttons.forEach((btn) => {
-        btn.disabled = false;
+        btn.removeAttribute('aria-disabled');
         btn.classList.remove('cooling');
       });
       randomBtn.textContent = randomBtn.dataset.label;
@@ -85,6 +85,63 @@ function startCooldown(ms = COOLDOWN_MS) {
 
   tick();
   cooldownInterval = setInterval(tick, 100);
+}
+
+// --- "Slow down!" joke for impatient clickers ---------------------------
+const DECK_COUNT = Number(FACTORIALS[52]); // ~8.07e67
+const AGE_OF_UNIVERSE_YEARS = 1.38e10;
+const SECONDS_PER_YEAR = 31557600;
+const CLICK_WINDOW_MS = 4000;
+let recentClicks = [];
+let slowDownTimer = null;
+
+function noteClick() {
+  const now = Date.now();
+  recentClicks.push(now);
+  recentClicks = recentClicks.filter((t) => now - t <= CLICK_WINDOW_MS);
+}
+
+function superscript(n) {
+  const map = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+  return String(n).split('').map((c) => map[c]).join('');
+}
+
+function sci(x) {
+  const exp = Math.floor(Math.log10(x));
+  const mantissa = x / 10 ** exp;
+  return mantissa.toFixed(1) + ' × 10' + superscript(exp);
+}
+
+function tooFast() {
+  if (recentClicks.length < 2) return;
+  const span = (recentClicks[recentClicks.length - 1] - recentClicks[0]) / 1000;
+  const rate = Math.max((recentClicks.length - 1) / Math.max(span, 0.1), 0.5);
+  const years = DECK_COUNT / rate / SECONDS_PER_YEAR;
+  const universes = years / AGE_OF_UNIVERSE_YEARS;
+  const rateText = rate >= 10 ? Math.round(rate) : rate.toFixed(1);
+
+  const lines = [
+    'Slow down! At ' + rateText + ' clicks a second, you’d see every possible deck in just ' + sci(years) + ' years.',
+    'Whoa there! At this pace, finishing all 52! decks takes ' + sci(universes) + ' times the age of the universe.',
+    'Easy, speedy! ' + rateText + ' clicks/sec → done in only ' + sci(years) + ' years. Not decades. Not centuries. Not millennia.',
+    'Patience! Even clicking this fast, the last stars will burn out (about 10¹⁴ years from now) ' + sci(years / 1e14) + ' times over before you see them all.'
+  ];
+
+  const el = document.getElementById('slowDownMsg');
+  const current = Number(el.dataset.line || -1);
+  const next = (current + 1) % lines.length;
+  el.dataset.line = next;
+  el.textContent = lines[next];
+  el.classList.add('show');
+  clearTimeout(slowDownTimer);
+  slowDownTimer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+function blockedByCooldown() {
+  noteClick();
+  if (!isCoolingDown()) return false;
+  tooFast();
+  return true;
 }
 
 async function recordView(seedStr, source = 'generator') {
@@ -183,13 +240,13 @@ function renderDeck(seedStr, shouldTrack = false, source = 'generator') {
 }
 
 function checkCurrentSeed() {
-  if (isCoolingDown()) return;
+  if (blockedByCooldown()) return;
   const input = document.getElementById('seedInput');
   renderDeck(input.value, true, 'manual');
 }
 
 function setPreset(type) {
-  if (isCoolingDown()) return;
+  if (blockedByCooldown()) return;
   const input = document.getElementById('seedInput');
   if (type === '0') input.value = '0';
   if (type === 'max') input.value = MAX_SEED.toString();
@@ -199,7 +256,7 @@ function setPreset(type) {
 }
 
 function randomSeed() {
-  if (isCoolingDown()) return;
+  if (blockedByCooldown()) return;
   const bytes = new Uint8Array(29);
   let candidate;
   do {
