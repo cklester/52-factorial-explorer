@@ -5,23 +5,23 @@ MAX_SEED -= 1n;
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  // Enforce 1 request per 10 seconds per IP via Cloudflare Rate Limiting Binding
+  // Enforce 1 request per 10 seconds per IP using KV timestamp
   const clientIP = request.headers.get('CF-Connecting-IP') || 'unknown';
-  if (env.RATE_LIMITER) {
-    const { success } = await env.RATE_LIMITER.limit({ key: clientIP });
-    if (!success) {
-      return Response.json(
-        { error: 'Rate limit exceeded. Please wait 10 seconds between deck lookups.' },
-        { status: 429 }
-      );
-    }
+  const rlKey = `rl:${clientIP}`;
+  const now = Date.now();
+  const lastHit = await env.DECK_VIEWS.get(rlKey);
+
+  if (lastHit && now - Number(lastHit) < 10000) {
+    return Response.json(
+      { error: 'Rate limit exceeded. Please wait 10 seconds between deck lookups.' },
+      { status: 429 }
+    );
   }
 
   try {
     const body = await request.json();
     const seedStr = String(body.seed || '').trim();
 
-    // Validate: digits only, within [0, 52! - 1]
     if (!/^\d{1,68}$/.test(seedStr)) {
       return Response.json({ error: 'Invalid seed format' }, { status: 400 });
     }
@@ -29,6 +29,9 @@ export async function onRequestPost(context) {
     if (seedBig < 0n || seedBig > MAX_SEED) {
       return Response.json({ error: 'Seed out of range' }, { status: 400 });
     }
+
+    // Record rate-limit timestamp (auto-deletes after 60s)
+    await env.DECK_VIEWS.put(rlKey, String(now), { expirationTtl: 60 });
 
     const key = `seed:${seedStr}`;
     const currentVal = await env.DECK_VIEWS.get(key);
