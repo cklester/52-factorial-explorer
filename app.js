@@ -21,7 +21,7 @@ function updateGlobalCounter(count) {
   const el = document.getElementById('globalCounter');
   if (!el || typeof count !== 'number') return;
   const pct = count > 0 ? sci((count * 100) / Number(FACTORIALS[52])) + '%' : '0%';
-  el.textContent = 'Unique decks discovered on SoManyDecks.com: ' + count.toLocaleString() + ' out of 8.07 \u00d7 10\u2076\u2077 (' + pct + ')';
+  el.textContent = 'Decks seen on this site so far: ' + count.toLocaleString() + ' of 8.07 \u00d7 10\u2076\u2077 (' + pct + ')';
 }
 
 function buildBaseDeck() {
@@ -181,7 +181,7 @@ async function recordView(seedStr, source = 'generator') {
 
   const banner = document.getElementById('statusBanner');
   banner.className = 'status-banner';
-  banner.textContent = 'Checking global view history...';
+  banner.textContent = 'Checking whether anyone has seen this deck…';
 
   const seenList = JSON.parse(localStorage.getItem('seen_decks') || '[]');
   const alreadyViewed = seenList.includes(seedStr);
@@ -196,13 +196,13 @@ async function recordView(seedStr, source = 'generator') {
     if (res.status === 429) {
       startCooldown(COOLDOWN_MS);
       banner.className = 'status-banner cooldown';
-      banner.innerHTML = '<strong>Slow down &mdash; this deck was not recorded.</strong><span class="sub">Too many lookups in a short time. Wait a moment, then click "Check &amp; Record Deck".</span>';
+      banner.innerHTML = '<strong>Too many lookups at once, so this one wasn’t counted.</strong><span class="sub">Give it a moment, then press “Look up this number.”</span>';
       return;
     }
 
     const data = await res.json();
     if (!res.ok) {
-      banner.textContent = data.error || 'Unable to verify deck history.';
+      banner.textContent = data.error || 'Couldn’t check this deck right now.';
       return;
     }
 
@@ -218,20 +218,20 @@ async function recordView(seedStr, source = 'generator') {
 
     let sourceNote = '';
     if (data.isPhysical) {
-      sourceNote = ' <em>(Self-reported real physical shuffle via Reverse Lookup)</em>';
+      sourceNote = ' <em>(dealt from a real deck, says whoever entered it)</em>';
     } else if (data.viaReverse) {
-      sourceNote = ' <em>(Sequence arranged via Reverse Lookup)</em>';
+      sourceNote = ' <em>(arranged by hand on the Find-your-number page)</em>';
     }
 
     if (data.isFirstEver) {
       banner.className = 'status-banner first-ever';
-      banner.innerHTML = '<strong>You are the only person on this site to have ever seen this deck configuration!</strong>' + sourceNote + '<span class="sub">Given 52! possibilities, it is also virtually certain no human has ever shuffled this exact order in physical reality.</span>';
+      banner.innerHTML = '<strong>Nobody on this site has seen this deck before you.</strong>' + sourceNote + '<span class="sub">And with 52! possible orders, almost certainly nobody anywhere has held a deck in this order either.</span>';
     } else {
       const plural = data.views === 1 ? 'time' : 'times';
-      banner.innerHTML = '<strong>Viewed ' + data.views.toLocaleString() + ' ' + plural + ' on this site.</strong>' + sourceNote + '<span class="sub">Try generating a random 226-bit seed to discover a configuration no one has ever seen.</span>';
+      banner.innerHTML = '<strong>Seen ' + data.views.toLocaleString() + ' ' + plural + ' on this site.</strong>' + sourceNote + '<span class="sub">Press Shuffle for a deck nobody has seen.</span>';
     }
   } catch (e) {
-    banner.textContent = 'Offline mode: view counter unavailable.';
+    banner.textContent = 'Couldn’t reach the counter, so this view wasn’t recorded.';
   }
 }
 
@@ -240,13 +240,13 @@ function renderDeck(seedStr, shouldTrack = false, source = 'generator') {
   const cleaned = seedStr.replace(/[\s,_]/g, '');
 
   if (!/^\d+$/.test(cleaned)) {
-    errorEl.textContent = 'Please enter a valid positive whole number.';
+    errorEl.textContent = 'That doesn’t look like a whole number. Use digits only (spaces and commas are fine).';
     return false;
   }
 
   const seed = BigInt(cleaned);
   if (seed < 0n || seed > MAX_SEED) {
-    errorEl.textContent = 'Number must be between 0 and ' + MAX_SEED.toString() + '.';
+    errorEl.textContent = 'That’s too big. The largest deck number is ' + MAX_SEED.toString() + '.';
     return false;
   }
 
@@ -265,7 +265,7 @@ function renderDeck(seedStr, shouldTrack = false, source = 'generator') {
   } else {
     const banner = document.getElementById('statusBanner');
     banner.className = 'status-banner';
-    banner.innerHTML = '<strong>Previewing deck locally.</strong><span class="sub">Click <strong>"Check &amp; Record Deck"</strong> when you are finished typing to check if anyone has ever seen it.</span>';
+    banner.innerHTML = '<strong>Preview only.</strong><span class="sub">When you’re done typing, press <strong>Look up this number</strong> (or Enter) to see whether anyone has seen this deck.</span>';
   }
   return true;
 }
@@ -305,7 +305,7 @@ function randomSeed() {
 
 function copyLink() {
   navigator.clipboard.writeText(window.location.href);
-  alert('Direct link to this exact deck copied!');
+  alert('Link copied. It opens this exact deck.');
 }
 
 document.getElementById('seedInput').addEventListener('input', (e) => {

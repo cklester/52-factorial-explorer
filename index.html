@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SoManyDecks.com — 52! Deck Permutation Explorer</title>
+  <title>SoManyDecks.com — How many ways can you shuffle a deck?</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <meta name="description" content="Explore the 8.07 x 10^67 possible orderings of a 52-card deck. Enter any integer seed up to 68 digits to see a card sequence almost certainly never seen before in human history." />
+  <meta name="description" content="Explore the 8.07 x 10^67 possible orderings of a 52-card deck. Type any deck number, up to 68 digits, to see its cards, or shuffle for an order almost certainly nobody has ever held." />
 
   <!-- Open Graph / Social Preview -->
   <meta property="og:type" content="website" />
@@ -20,61 +20,67 @@
   <meta name="twitter:image" content="https://somanydecks.com/og-preview.png" />
 
   <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" />
+  <script src="theme.js"></script>
 </head>
 <body>
   <nav>
     <a href="index.html" class="brand"><img src="favicon.svg" alt="" width="28" height="28" class="brand-icon" />SoManyDecks.com</a>
     <div class="links">
-      <a href="index.html">Deck Generator</a>
-      <a href="reverse.html">Reverse Lookup</a>
-      <a href="storage.html">Why Not Store Every Deck?</a>
-      <a href="innumerables.html">Other Innumerables</a>
+      <a href="index.html" class="active">Shuffle</a>
+      <a href="reverse.html">Find your number</a>
+      <a href="storage.html">Why not store them?</a>
+      <a href="innumerables.html">More huge spaces</a>
     </div>
   </nav>
 
-  <h1>52! Deck Permutation Explorer</h1>
-  <p id="globalCounter" style="color: var(--gold); font-weight: 600; margin: -0.5rem 0 1rem; font-size: 0.95rem;">
-    Unique decks discovered on SoManyDecks.com: loading...
+  <h1>How many ways can you shuffle a deck of cards?</h1>
+  <p class="lede">
+    About <strong>8 &times; 10<sup>67</sup></strong>: an 8 followed by 67 zeros. That's so many that the deck below, shuffled a moment ago, is almost certainly in an order nobody has ever held. Not on this site, not at any card table, not ever.
   </p>
-
-  <div class="reality-callout">
-    <strong>Why your deck is almost certainly unique in human history:</strong> There are <strong>8.07 &times; 10<sup>67</sup></strong> ways to order a 52-card deck. Unless you pick a famous preset like <code>0</code>, it is overwhelmingly likely that <strong>no person has ever seen or shuffled this exact card sequence before—even in the real world.</strong>
-  </div>
+  <p id="globalCounter" class="counter">Decks seen on this site so far: loading&hellip;</p>
 
   <div class="controls">
-    <label for="seedInput"><strong>Integer Seed (Base 10 &mdash; up to 68 digits):</strong></label>
+    <label for="seedInput"><strong>Deck number</strong></label>
+    <p class="hint">Every possible deck has its own number, from 0 up to 52! &minus; 1 (68 digits long). Type one in, or shuffle for a random one.</p>
     <textarea id="seedInput" rows="3" spellcheck="false">0</textarea>
     <div class="buttons">
-      <button class="primary track-btn" id="randomBtn" onclick="randomSeed()">Generate Random Unseen Deck</button>
-      <button class="secondary track-btn" onclick="checkCurrentSeed()">Check &amp; Record Deck</button>
-      <button class="track-btn" onclick="setPreset('0')">0 (Sorted)</button>
-      <button class="track-btn" onclick="setPreset('atoms')" title="There are more atoms in the observable universe (~10^80) than decks (~8.07 x 10^67), so this wraps 10^80 around: 10^80 mod 52!">Atoms in Universe (mod 52!)</button>
-      <button class="track-btn" onclick="setPreset('seconds')">Age of Universe (sec)</button>
-      <button class="track-btn" onclick="setPreset('max')">52! &minus; 1 (Reversed)</button>
-      <button onclick="copyLink()">Copy Share Link</button>
+      <button class="primary track-btn" id="randomBtn" onclick="randomSeed()">Shuffle</button>
+      <button class="secondary track-btn" onclick="checkCurrentSeed()">Look up this number</button>
+      <button onclick="copyLink()">Copy link</button>
+    </div>
+    <p class="preset-label">Or try a famous number:</p>
+    <div class="buttons">
+      <button class="track-btn" onclick="setPreset('0')" title="Deck number 0 is the deck in its original sorted order">0, the sorted deck</button>
+      <button class="track-btn" onclick="setPreset('seconds')" title="About 4.35 × 10¹⁷ seconds have passed since the Big Bang">Age of the universe in seconds</button>
+      <button class="track-btn" onclick="setPreset('atoms')" title="There are about 10⁸⁰ atoms in the observable universe, more than there are decks, so this wraps around: 10⁸⁰ mod 52!">Atoms in the universe</button>
+      <button class="track-btn" onclick="setPreset('max')" title="The biggest deck number, 52! − 1, gives the sorted deck backwards">52! &minus; 1, the reversed deck</button>
     </div>
     <div id="slowDownMsg" class="slow-down" aria-live="polite"></div>
     <div id="errorMsg" class="error"></div>
   </div>
 
-  <div id="statusBanner" class="status-banner">Enter a seed or generate a random deck to check global history.</div>
+  <div id="statusBanner" class="status-banner">Shuffle, or type a number to see its deck.</div>
   <div id="deckGrid" class="grid"></div>
 
-  <h2>How Big Is 52 Factorial?</h2>
-  <div class="stats-grid">
-    <div class="stat-box">
-      <h3>2.34 &times; 10<sup>69</sup> Bytes to Store</h3>
-      <p>Even compressed to 226 bits (29 bytes), storing every sequence would take the atoms of ~10<sup>20</sup> Earths at one bit per atom. With today's SSDs, the drives would outweigh all the ordinary matter in the observable universe. <a href="storage.html">Read the math &rarr;</a></p>
-    </div>
-    <div class="stat-box">
-      <h3>4.35 &times; 10<sup>28</sup> Human Shuffles</h3>
-      <p>If all ~100 billion humans who ever lived shuffled a deck once per second since the Big Bang (13.8 billion years), humanity would still have seen less than 0.0000000000000000000000000000000000001% of all decks.</p>
-    </div>
-    <div class="stat-box">
-      <h3>Generated On the Fly</h3>
-      <p>Instead of a database of decks, this page uses the <strong>Factoradic (Lehmer code)</strong> algorithm to treat your integer seed as an exact mathematical coordinate into all 52! combinations.</p>
-    </div>
-  </div>
+  <section class="prose">
+    <h2>How big is 52!, really?</h2>
+    <p>
+      52! (say it "52 factorial") means 52 &times; 51 &times; 50 &times; &hellip; &times; 1. There are 52 choices for the top card, 51 for the next, 50 for the one after that, and so on down to the last card. Multiply it all out and you get:
+      <span class="bignum">80,<wbr>658,<wbr>175,<wbr>170,<wbr>943,<wbr>878,<wbr>571,<wbr>660,<wbr>636,<wbr>856,<wbr>403,<wbr>766,<wbr>975,<wbr>289,<wbr>505,<wbr>440,<wbr>883,<wbr>277,<wbr>824,<wbr>000,<wbr>000,<wbr>000</span>
+    </p>
+    <p>
+      Numbers this big stop meaning much, so try this. Suppose every person who has ever lived, roughly 100 billion of us, had shuffled a deck once a second since the Big Bang. That's about 4.35 &times; 10<sup>28</sup> shuffles. It sounds like a lot, but it covers less than a trillionth of a trillionth of a trillionth of all the possible decks.
+    </p>
+    <p>
+      You couldn't even write them all down. Packed as tightly as information theory allows, each deck takes 29 bytes, so the full list would need 2.34 &times; 10<sup>69</sup> bytes. Storing one bit on every atom, that's the atoms of about 10<sup>20</sup> Earths. <a href="storage.html">Why storing every deck is hopeless &rarr;</a>
+    </p>
+    <p>
+      So this site doesn't store any decks. Each deck is a number, and the cards are worked out from the number on the spot, in microseconds. <a href="innumerables.html#how-it-works">How a number turns into a deck &rarr;</a>
+    </p>
+  </section>
 
   <script src="app.js"></script>
 </body>

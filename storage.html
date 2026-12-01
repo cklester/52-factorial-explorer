@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Why You Can't Store Every Deck of Cards — SoManyDecks.com</title>
+  <title>Why not just store every deck? — SoManyDecks.com</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <meta name="description" content="Even compressed to 226 bits per deck, storing all 52! card orderings would take 2.34 x 10^69 bytes—even at one bit per atom, the atoms of about 10^20 Earths." />
 
@@ -20,79 +20,89 @@
   <meta name="twitter:image" content="https://somanydecks.com/og-preview.png" />
 
   <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" />
+  <script src="theme.js"></script>
 </head>
 <body class="article">
   <nav>
     <a href="index.html" class="brand"><img src="favicon.svg" alt="" width="28" height="28" class="brand-icon" />SoManyDecks.com</a>
     <div class="links">
-      <a href="index.html">Deck Generator</a>
-      <a href="reverse.html">Reverse Lookup</a>
-      <a href="storage.html">Why Not Store Every Deck?</a>
-      <a href="innumerables.html">Other Innumerables</a>
+      <a href="index.html">Shuffle</a>
+      <a href="reverse.html">Find your number</a>
+      <a href="storage.html" class="active">Why not store them?</a>
+      <a href="innumerables.html">More huge spaces</a>
     </div>
   </nav>
 
-  <h1>Why It Is Physically Impossible to Store Every Deck of Cards</h1>
-  <div class="hero-box">
-    <strong>The Short Answer:</strong> Even if you compressed every 52-card ordering down to its absolute mathematical minimum of <strong>226 bits (29 bytes)</strong>, storing all <strong>52!</strong> combinations would require <strong>2.34 &times; 10<sup>69</sup> bytes</strong>. Even storing one bit on every single atom, you would need the atoms of about <strong>100 quintillion (10<sup>20</sup>) Earths</strong>. Built from today's SSDs, the drives would outweigh all the ordinary matter in the observable universe.
-  </div>
+  <h1>Why not just store every deck?</h1>
+  <p class="lede">
+    Because there isn't enough universe. Even packed down to 29 bytes each, all 52! decks would take <strong>2.34 &times; 10<sup>69</sup> bytes</strong>. Store one bit on every atom and you'd need the atoms of about <strong>10<sup>20</sup> Earths</strong>. Build it out of today's SSDs and the drives would outweigh all the ordinary matter in the observable universe.
+  </p>
 
-  <h2>1. The Minimum Size of a Single Deck</h2>
-  <p>
-    Before counting all decks, we first ask: <em>what is the smallest possible file size for one deck?</em> If you wrote out card names as plain text (<code>"AS, 2S, 3S..."</code>), one deck would take ~160 bytes. Even assigning each of the 52 cards a 6-bit ID (since 2<sup>6</sup> = 64) takes 52 &times; 6 = 312 bits (39 bytes).
-  </p>
-  <p>
-    Using information theory (<strong>log<sub>2</sub>(52!)</strong>), the absolute theoretical limit to uniquely identify one permutation out of 52! without wasting a single bit is:
-  </p>
-  <div class="math-block">
-    log2(52!) &approx; 225.58 bits &rarr; 226 bits (28.25 bytes, or 29 whole bytes)
-  </div>
+  <section class="prose">
+    <h2>How small can one deck get?</h2>
+    <p>
+      Start with a single deck. Written out as text (<code>"AS, 2S, 3S&hellip;"</code>), it takes around 160 bytes. Give each card a 6-bit ID instead (2<sup>6</sup> = 64, enough for 52 cards) and it shrinks to 52 &times; 6 = 312 bits, or 39 bytes.
+    </p>
+    <p>
+      You can do better still. To pick out one deck from 52! possibilities you need log<sub>2</sub>(52!) bits, and no clever encoding can get below that:
+    </p>
+    <div class="math-block">
+      log2(52!) &approx; 225.58 bits &rarr; 226 bits (28.25 bytes, or 29 whole bytes)
+    </div>
 
-  <h2>2. Multiplying by 52 Factorial</h2>
-  <p>
-    There are <strong>80,658,175,170,943,878,571,660,636,856,403,766,975,289,505,440,883,277,824,000,000,000</strong> (~8.07 &times; 10<sup>67</sup>) possible orderings. Multiplying 29 bytes by 52! gives a raw storage footprint of <strong>2.34 &times; 10<sup>69</sup> bytes</strong>&mdash;before even accounting for database indexes, file systems, or error correction.
-  </p>
+    <h2>Now multiply by 52!</h2>
+    <p>
+      There are
+      <span class="bignum">80,<wbr>658,<wbr>175,<wbr>170,<wbr>943,<wbr>878,<wbr>571,<wbr>660,<wbr>636,<wbr>856,<wbr>403,<wbr>766,<wbr>975,<wbr>289,<wbr>505,<wbr>440,<wbr>883,<wbr>277,<wbr>824,<wbr>000,<wbr>000,<wbr>000</span>
+      decks, about 8.07 &times; 10<sup>67</sup>. At 29 bytes each, that comes to 2.34 &times; 10<sup>69</sup> bytes, and that's before you add indexes, a file system, or error correction.
+    </p>
+  </section>
 
   <table>
     <thead>
       <tr>
-        <th>Benchmark</th>
-        <th>Approximate Scale</th>
-        <th>Comparison to 52! Storage</th>
+        <th>Compare with</th>
+        <th>Roughly</th>
+        <th>Versus storing every deck</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td><strong>All Digital Data on Earth</strong></td>
-        <td>~1.5 &times; 10<sup>23</sup> bytes (~150 Zettabytes)</td>
+        <td><strong>All the digital data on Earth</strong></td>
+        <td>~1.5 &times; 10<sup>23</sup> bytes (~150 zettabytes)</td>
         <td>46 orders of magnitude too small</td>
       </tr>
       <tr>
-        <td><strong>Atoms in Planet Earth</strong></td>
+        <td><strong>Atoms in the Earth</strong></td>
         <td>~1.3 &times; 10<sup>50</sup> atoms</td>
         <td>Even at 1 bit per atom, you'd need ~10<sup>20</sup> Earths</td>
       </tr>
       <tr>
-        <td><strong>100 TB Enterprise SSDs Needed</strong></td>
+        <td><strong>100 TB SSDs you'd need</strong></td>
         <td>2.34 &times; 10<sup>55</sup> drives</td>
-        <td>Weighs ~10<sup>54</sup> kg, about 10&times; all the ordinary matter in the observable universe (~10<sup>53</sup> kg)</td>
+        <td>They'd weigh ~10<sup>54</sup> kg, about 10&times; all the ordinary matter in the observable universe (~10<sup>53</sup> kg)</td>
       </tr>
       <tr>
-        <td><strong>Atoms in the Observable Universe</strong></td>
-        <td>~10<sup>80</sup> atoms total</td>
+        <td><strong>Atoms in the observable universe</strong></td>
+        <td>~10<sup>80</sup> atoms</td>
         <td>Only ~4 &times; 10<sup>24</sup> atoms per drive, about what one real SSD already contains</td>
       </tr>
     </tbody>
   </table>
 
-  <h2>3. Even If You Had the Storage, You Couldn't Write It</h2>
-  <p>
-    Suppose you magically possessed a drive large enough to hold 2.34 &times; 10<sup>69</sup> bytes. Writing every sequence at <strong>1 trillion decks per second</strong> would still take <strong>2.55 &times; 10<sup>48</sup> years</strong>&mdash;more than 100 trillion trillion trillion times the current 13.8-billion-year age of the universe.
-  </p>
+  <section class="prose">
+    <h2>Even with the space, you couldn't fill it</h2>
+    <p>
+      Say you had the drive anyway. Writing a trillion decks a second, you'd finish in 2.55 &times; 10<sup>48</sup> years. The universe is 13.8 billion years old, so that's more than 100 trillion trillion trillion times as long as everything has existed.
+    </p>
 
-  <h2>4. The Solution: Compute Instead of Store</h2>
-  <p>
-    Because storing the table is impossible, we trade memory for math. Using the <strong>Factoradic (Lehmer code) algorithm</strong>, any integer between <code>0</code> and <code>52! &minus; 1</code> acts as a direct coordinate. We never save the deck; we calculate its exact cards on demand in microseconds.
-  </p>
+    <h2>So compute instead</h2>
+    <p>
+      If you can't store the list, don't. Give every deck a number from 0 to 52! &minus; 1, and work out its cards from that number whenever someone asks. That's what this site does. The method is called the Lehmer code (<a href="innumerables.html#how-it-works">here's how it works</a>), and it takes microseconds.
+    </p>
+  </section>
 </body>
 </html>

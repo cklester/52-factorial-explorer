@@ -3,56 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reverse Lookup: Find Your Sequence's Number — SoManyDecks.com</title>
-  <meta name="description" content="Arrange or deal all 52 cards in order to calculate the exact 68-digit integer seed of your sequence." />
+  <title>Find your deck's number — SoManyDecks.com</title>
+  <meta name="description" content="Deal or arrange all 52 cards to find the 68-digit number of your exact deck order." />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" />
+  <script src="theme.js"></script>
 </head>
 <body>
   <nav>
     <a href="index.html" class="brand"><img src="favicon.svg" alt="" width="28" height="28" class="brand-icon" />SoManyDecks.com</a>
     <div class="links">
-      <a href="index.html">Deck Generator</a>
-      <a href="reverse.html" class="active">Reverse Lookup</a>
-      <a href="storage.html">Why Not Store Every Deck?</a>
-      <a href="innumerables.html">Other Innumerables</a>
+      <a href="index.html">Shuffle</a>
+      <a href="reverse.html" class="active">Find your number</a>
+      <a href="storage.html">Why not store them?</a>
+      <a href="innumerables.html">More huge spaces</a>
     </div>
   </nav>
 
-  <h1>Reverse Lookup: Build or Deal a Deck</h1>
-  <div class="reality-callout">
-    <strong>Build a pattern or enter a shuffled deck:</strong> Click all 52 cards in order from top to bottom (or drag dealt cards to reorder them). We will run the inverse Lehmer code to calculate the exact 68-digit coordinate of your sequence.
-  </div>
+  <h1>Find your deck's number</h1>
+  <p class="lede">
+    Every order of the 52 cards has its own number. Grab a real deck, shuffle it, and click the cards below in the order you deal them, top card first. Or skip the deck and build a pattern of your own. Once all 52 are down, you'll see the deck's number. Slipped up? Drag dealt cards to reorder them, or click one to take it back.
+  </p>
 
   <div class="controls">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
-      <strong id="progressLabel">Cards dealt: 0 / 52</strong>
+      <strong id="progressLabel">Dealt: 0 of 52</strong>
       <div class="buttons">
-        <button onclick="undoLastCard()">Undo Last Card</button>
-        <button onclick="resetPicker()">Reset All</button>
+        <button onclick="undoLastCard()">Undo</button>
+        <button onclick="resetPicker()">Start over</button>
       </div>
     </div>
     <div id="pickerGrid" class="grid" style="margin-bottom: 0;"></div>
   </div>
 
   <div id="resultBox" class="status-banner" style="display: none;">
-    <strong>Your Sequence's Exact Seed:</strong>
+    <strong>This deck's number:</strong>
     <textarea id="computedSeed" rows="3" readonly style="margin-top: 0.6rem;"></textarea>
 
     <label style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; cursor: pointer; font-size: 0.9rem;">
       <input type="checkbox" id="physicalCheck" onchange="updateExplorerLink()" style="width: 16px; height: 16px; accent-color: var(--accent);" />
-      <span>I dealt this sequence from a real shuffled deck of physical cards</span>
+      <span>I dealt these from a real, shuffled deck</span>
     </label>
 
     <div class="buttons">
       <a id="openInExplorer" href="index.html" style="text-decoration: none;">
-        <button class="primary" type="button">Open &amp; Record on Main Explorer &rarr;</button>
+        <button class="primary" type="button">Open it on the Shuffle page &rarr;</button>
       </a>
-      <button type="button" onclick="copyReverseSeed()">Copy Seed Number</button>
+      <button type="button" onclick="copyReverseSeed()">Copy number</button>
     </div>
   </div>
 
-  <h2>Dealt Sequence (<span id="dealtCount">0</span> / 52)</h2>
+  <h2>Your deck so far (<span id="dealtCount">0</span> of 52)</h2>
   <div id="dealtGrid" class="grid"></div>
 
   <script src="reverse.js"></script>

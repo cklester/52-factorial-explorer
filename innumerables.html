@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Other Innumerables &amp; The Math — SoManyDecks.com</title>
+  <title>Other spaces too big to store — SoManyDecks.com</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <meta name="description" content="Explore other astronomical spaces computed on the fly instead of stored, including The Library of Babel, every Bitcoin private key, and the Lehmer code algorithm." />
 
@@ -20,55 +20,59 @@
   <meta name="twitter:image" content="https://somanydecks.com/og-preview.png" />
 
   <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" />
+  <script src="theme.js"></script>
 </head>
 <body class="article">
   <nav>
     <a href="index.html" class="brand"><img src="favicon.svg" alt="" width="28" height="28" class="brand-icon" />SoManyDecks.com</a>
     <div class="links">
-      <a href="index.html">Deck Generator</a>
-      <a href="reverse.html">Reverse Lookup</a>
-      <a href="storage.html">Why Not Store Every Deck?</a>
-      <a href="innumerables.html">Other Innumerables</a>
+      <a href="index.html">Shuffle</a>
+      <a href="reverse.html">Find your number</a>
+      <a href="storage.html">Why not store them?</a>
+      <a href="innumerables.html" class="active">More huge spaces</a>
     </div>
   </nav>
 
-  <h1>Other "Innumerables" &amp; The Math Behind Them</h1>
-  <div class="hero-box">
-    <strong>Computed, Never Stored:</strong> A 52-card deck belongs to a fascinating family of mathematical spaces far too vast to store in practice&mdash;some, like the ones below, too vast to fit inside the physical universe at all&mdash;yet any specific coordinate can be reconstructed in microseconds using deterministic math.
-  </div>
+  <h1>Other spaces too big to store</h1>
+  <p class="lede">
+    A shuffled deck isn't the only thing like this. Some collections are far too big to ever write down, yet you can jump straight to any single item in them, because each item can be worked out from its address. Here are a few, and then how this site does it.
+  </p>
 
-  <h2>1. Famous Deterministic Explorers</h2>
+  <h2>Sites that use the same trick</h2>
   <div class="stats-grid" style="margin-top: 1.25rem;">
     <div class="stat-box">
       <h3><a href="https://libraryofbabel.info" target="_blank" rel="noopener">The Library of Babel &rarr;</a></h3>
-      <p>Inspired by Jorge Luis Borges' short story, this site uses a deterministic algorithm to generate every possible 3,200-character page of English text (~10<sup>4,677</sup> pages). Your life story, every book never written, and every random keystroke already have an exact hexagon and shelf address there.</p>
+      <p>Based on Jorge Luis Borges' short story. It can show you every possible 3,200-character page of text, enough to fill about 10<sup>4,677</sup> books. Every book ever written, and every one never written, has a shelf address there.</p>
     </div>
     <div class="stat-box">
-      <h3><a href="https://keys.lol" target="_blank" rel="noopener">Every Bitcoin Private Key &rarr;</a></h3>
-      <p>Paginates all <strong>2<sup>256</sup></strong> (~1.16 &times; 10<sup>77</sup>) possible Bitcoin private keys on the fly across 9 &times; 10<sup>74</sup> pages—a space roughly 1.4 billion times larger than 52!, illustrating why brute-forcing a wallet is physically impossible.</p>
+      <h3><a href="https://keys.lol" target="_blank" rel="noopener">Every Bitcoin private key &rarr;</a></h3>
+      <p>Lists all 2<sup>256</sup> (about 1.16 &times; 10<sup>77</sup>) possible Bitcoin private keys across 9 &times; 10<sup>74</sup> pages, computed as you browse. That's about 1.4 billion times as many keys as there are decks, which is why guessing someone's wallet key is hopeless.</p>
     </div>
     <div class="stat-box">
       <h3><a href="https://babelia.libraryofbabel.info/" target="_blank" rel="noopener">The Babel Image Archives &rarr;</a></h3>
-      <p>Applies the same coordinate-address trick to visual pixels—mapping every possible 640&times;416 image (~10<sup>961,755</sup> permutations) so every photograph that ever has been or could be taken exists at a fixed address.</p>
+      <p>The same idea for pictures: every possible 640 &times; 416 image, about 10<sup>961,755</sup> of them, each at a fixed address. Every photo that has been or ever could be taken is in there somewhere.</p>
     </div>
   </div>
 
-  <h2>2. How SoManyDecks.com Maps Numbers to Cards</h2>
-  <p>
-    Instead of saving decks in a database, this site converts your 68-digit integer seed into a unique permutation using two classic combinatorial concepts:
-  </p>
+  <h2 id="how-it-works">How this site turns a number into a deck</h2>
+  <section class="prose">
+    <p>Your deck number goes through two steps, both much older than computers.</p>
+  </section>
   <div class="stats-grid" style="margin-top: 1.25rem;">
     <div class="stat-box">
-      <h3><a href="https://en.wikipedia.org/wiki/Factorial_number_system" target="_blank" rel="noopener">Factorial Number System (Factoradic) &rarr;</a></h3>
-      <p>Unlike base-10 numbers where place values are powers of 10 (1, 10, 100), the factoradic system uses factorial place values (0!, 1!, 2!, &hellip;, 51!). Every integer from <code>0</code> to <code>52! &minus; 1</code> has one unique factoradic representation.</p>
+      <h3><a href="https://en.wikipedia.org/wiki/Factorial_number_system" target="_blank" rel="noopener">1. Rewrite it in the factorial number system &rarr;</a></h3>
+      <p>In ordinary base 10, the place values are 1, 10, 100, and so on. In the factorial number system they're 0!, 1!, 2!, &hellip;, 51!. Every whole number from 0 to 52! &minus; 1 can be written this way in exactly one way.</p>
     </div>
     <div class="stat-box">
-      <h3><a href="https://en.wikipedia.org/wiki/Lehmer_code" target="_blank" rel="noopener">The Lehmer Code &rarr;</a></h3>
-      <p>Each digit of that factoradic number acts as an index into the remaining pool of unpicked cards—pulling one card at a time from 52 down to 1 to guarantee a strict 1-to-1 mapping with zero collisions.</p>
+      <h3><a href="https://en.wikipedia.org/wiki/Lehmer_code" target="_blank" rel="noopener">2. Read the digits as card picks (the Lehmer code) &rarr;</a></h3>
+      <p>Take the digits one at a time. Each one says which of the cards still left to take next: first out of 52 cards, then 51, then 50, down to the last one. Different numbers always give different decks, and every deck has a number.</p>
     </div>
     <div class="stat-box">
-      <h3><a href="https://www.youtube.com/results?search_query=52+factorial" target="_blank" rel="noopener">Visualizing 52! (YouTube) &rarr;</a></h3>
-      <p>A classic thought experiment illustrating how long 52! seconds actually is—involving walking around the Earth's equator, draining the Pacific Ocean drop by drop, and stacking sheets of paper to the sun.</p>
+      <h3><a href="https://www.youtube.com/results?search_query=52+factorial" target="_blank" rel="noopener">Picturing 52! (videos) &rarr;</a></h3>
+      <p>There's a well-known thought experiment about how long 52! seconds lasts: walking around the equator, emptying the Pacific Ocean a drop at a time, stacking paper to the sun. Plenty of videos act it out.</p>
     </div>
   </div>
 </body>

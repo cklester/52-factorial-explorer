@@ -59,7 +59,7 @@ function handleDragStart(e, idx) {
 function handleDragOver(e) {
   e.preventDefault();
   e.dataTransfer.dropEffect = 'move';
-  e.currentTarget.style.outline = '2px solid #38bdf8';
+  e.currentTarget.style.outline = '2px solid var(--accent)';
 }
 
 function handleDragLeave(e) {
@@ -98,7 +98,7 @@ function resetPicker() {
 function copyReverseSeed() {
   const val = document.getElementById('computedSeed').value;
   navigator.clipboard.writeText(val);
-  alert('68-digit seed copied!');
+  alert('Deck number copied.');
 }
 
 function updateExplorerLink() {
@@ -110,15 +110,15 @@ function updateExplorerLink() {
 
 function render() {
   const pickedSet = new Set(dealtCards.map((c) => c.id));
-  document.getElementById('progressLabel').textContent = 'Cards dealt: ' + dealtCards.length + ' / 52';
+  document.getElementById('progressLabel').textContent = 'Dealt: ' + dealtCards.length + ' of 52';
   document.getElementById('dealtCount').textContent = String(dealtCards.length);
 
   const pickerGrid = document.getElementById('pickerGrid');
   pickerGrid.innerHTML = BASE_DECK.map((card) => {
     const used = pickedSet.has(card.id);
-    const style = used ? 'opacity: 0.35; cursor: pointer; outline: 2px dashed #64748b;' : 'cursor: pointer;';
-    const title = used ? 'Click to remove ' + card.label : 'Click to deal ' + card.label;
-    return '<div class="card ' + card.color + '" style="' + style + '" title="' + title + '" onclick="toggleCard(\'' + card.id + '\')">' + card.label + '<span>' + (used ? 'Remove' : 'Pick') + '</span></div>';
+    const style = used ? 'opacity: 0.35; cursor: pointer; outline: 2px dashed var(--muted);' : 'cursor: pointer;';
+    const title = used ? 'Take back ' + card.label : 'Deal ' + card.label;
+    return '<div class="card ' + card.color + '" style="' + style + '" title="' + title + '" onclick="toggleCard(\'' + card.id + '\')">' + card.label + '<span>' + (used ? 'dealt' : '&nbsp;') + '</span></div>';
   }).join('');
 
   const dealtGrid = document.getElementById('dealtGrid');
