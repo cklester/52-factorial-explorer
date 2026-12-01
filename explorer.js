@@ -24,9 +24,11 @@
   const UNIVERSE_YEARS = 1.38e10;
 
   // Each entry: once n! passes `value`, the deck has more orders than `what`.
+  // Entries with `who` are groups of people, and say how many different
+  // orders each person could be handed instead.
   const MILESTONES = [
-    { value: 8e9, what: 'people alive today (about 8 billion)' },
-    { value: 1.2e11, what: 'people who have ever lived (roughly 100 billion)' },
+    { value: 8e9, who: 'every person alive today (about 8 billion)' },
+    { value: 1e11, who: 'everyone who has ever lived (roughly 100 billion people)' },
     { value: 4.35e17, what: 'seconds since the Big Bang (about 4.35 × 10¹⁷)' },
     { value: 7.5e18, what: 'grains of sand on all of Earth’s beaches (a common estimate is 7.5 × 10¹⁸)' },
     { value: 1.3e50, what: 'atoms in the whole Earth (about 1.3 × 10⁵⁰)' }
@@ -143,7 +145,15 @@
     if (n === 52) {
       milestone = 'That’s a full deck, like the one at the top of this page. It has about 600 quadrillion times as many orders as there are atoms in the whole Earth.';
     } else if (latest) {
-      milestone = 'With just ' + plural(n, 'card') + ', there are already more orders than ' + latest.what + '.';
+      const intro = 'With just ' + plural(n, 'card') + ', ';
+      if (latest.who) {
+        const each = totalNum / latest.value;
+        const eachText = each < 1e9 ? Math.round(each).toLocaleString() : sci(each);
+        milestone = intro + 'you could give ' + latest.who + ' about ' + eachText +
+          ' different orders each, and no two people would ever share one.';
+      } else {
+        milestone = intro + 'there are already more orders than ' + latest.what + '.';
+      }
     }
     $('sdMilestone').textContent = milestone;
     $('sdMilestone').hidden = !milestone;
