@@ -51,4 +51,4 @@ This repository deploys automatically to **Cloudflare Workers (with Static Asset
 
 ## License
 
-The code is under the [MIT License](LICENSE). The site's written content and images are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): reuse them however you like, as long as you credit SoManyDecks.com. See [LICENSE](LICENSE) for details.
+The code is under the [MIT License](LICENSE). The site's written content and images are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): reuse them however you like, as long as you credit SoManyDecks.com. See [LICENSE](LICENSE) and [LICENSE-CONTENT](LICENSE-CONTENT) for details.
