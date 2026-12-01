@@ -15,6 +15,12 @@ const MAX_SEED = FACTORIALS[52] - 1n;
 let currentCanonicalSeed = '0';
 let cooldownInterval = null;
 
+function updateGlobalCounter(count) {
+  const el = document.getElementById('globalCounter');
+  if (!el || typeof count !== 'number') return;
+  el.textContent = 'Unique decks discovered on SoManyDecks.com: ' + count.toLocaleString() + ' out of 8.07 \u00d7 10\u2076\u2077 (0.0000000000000000000000000000000000000000000000000000000000000001%)';
+}
+
 function buildBaseDeck() {
   const deck = [];
   for (const s of SUITS) {
@@ -84,6 +90,10 @@ async function recordView(seedStr) {
     if (!res.ok) {
       banner.textContent = data.error || 'Unable to verify deck history.';
       return;
+    }
+
+    if (typeof data.totalUnique === 'number') {
+      updateGlobalCounter(data.totalUnique);
     }
 
     if (!alreadyViewed) {
@@ -185,6 +195,12 @@ document.getElementById('seedInput').addEventListener('keydown', (e) => {
     checkCurrentSeed();
   }
 });
+
+// Load initial global stats
+fetch('/api/stats')
+  .then((r) => r.json())
+  .then((d) => updateGlobalCounter(d.totalUnique))
+  .catch(() => {});
 
 const hashMatch = window.location.hash.match(/seed=(\d+)/);
 if (hashMatch) {

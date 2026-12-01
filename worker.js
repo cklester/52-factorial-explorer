@@ -6,6 +6,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Lightweight GET endpoint for initial site-wide counter
+    if (url.pathname === '/api/stats' && request.method === 'GET') {
+      const totalVal = await env.DECK_VIEWS.get('stats:total_unique');
+      return Response.json({ totalUnique: totalVal ? parseInt(totalVal, 10) : 0 });
+    }
+
     // Handle API tracking route
     if (url.pathname === '/api/track' && request.method === 'POST') {
       const clientIP = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -32,27 +38,38 @@ export default {
         }
 
         const key = `seed:${seedStr}`;
-        const currentVal = await env.DECK_VIEWS.get(key);
+        const [currentVal, totalVal] = await Promise.all([
+          env.DECK_VIEWS.get(key),
+          env.DECK_VIEWS.get('stats:total_unique')
+        ]);
+
         const previousViews = currentVal ? parseInt(currentVal, 10) : 0;
+        let totalUnique = totalVal ? parseInt(totalVal, 10) : 0;
 
         const alreadyCounted = Boolean(body.alreadyViewed);
         const newViews = alreadyCounted && previousViews > 0 ? previousViews : previousViews + 1;
 
+        const writes = [];
         if (!alreadyCounted || previousViews === 0) {
-          await env.DECK_VIEWS.put(key, String(newViews));
+          writes.push(env.DECK_VIEWS.put(key, String(newViews)));
         }
+        if (previousViews === 0) {
+          totalUnique += 1;
+          writes.push(env.DECK_VIEWS.put('stats:total_unique', String(totalUnique)));
+        }
+        if (writes.length > 0) await Promise.all(writes);
 
         return Response.json({
           seed: seedStr,
           views: newViews,
-          isFirstEver: newViews === 1
+          isFirstEver: newViews === 1,
+          totalUnique
         });
       } catch (err) {
         return Response.json({ error: 'Server error' }, { status: 500 });
       }
     }
 
-    // Serve static files (index.html, storage.html, style.css, app.js)
     return env.ASSETS.fetch(request);
   }
 };
