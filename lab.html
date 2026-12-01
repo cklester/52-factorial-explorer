@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shuffle lab — SoManyDecks.com</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta name="description" content="Riffle shuffle a deck with perfect or sloppy hands. Perfect shuffles bring the deck back in 8; ordinary ones mix it in about 7." />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="SoManyDecks.com" />
+  <meta property="og:title" content="Shuffle lab: how sloppy are your hands?" />
+  <meta property="og:description" content="Eight perfect shuffles put a deck back in order. Ordinary shuffles mix it in about seven. Try both." />
+  <meta property="og:url" content="https://somanydecks.com/lab.html" />
+  <meta property="og:image" content="https://somanydecks.com/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Shuffle lab: how sloppy are your hands?" />
+  <meta name="twitter:description" content="Eight perfect shuffles put a deck back in order. Ordinary shuffles mix it in about seven." />
+  <meta name="twitter:image" content="https://somanydecks.com/og-preview.png" />
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" />
+  <script src="theme.js"></script>
+  <script src="tooltip.js" defer></script>
+</head>
+<body class="article">
+  <nav>
+    <a href="index.html" class="brand"><img src="favicon.svg" alt="" width="28" height="28" class="brand-icon" />SoManyDecks.com</a>
+    <div class="links">
+      <a href="index.html">Shuffle</a>
+      <a href="how.html">How it works</a>
+      <a href="lab.html" class="active">Shuffle lab</a>
+      <a href="reverse.html">Find your number</a>
+      <a href="storage.html">Why not store them?</a>
+      <a href="innumerables.html">More huge spaces</a>
+    </div>
+  </nav>
+
+  <h1>Shuffle lab</h1>
+  <p class="lede">
+    When you riffle shuffle a real deck, the randomness doesn't come from the shuffle itself. It comes from your hands: a cut that's a little off center, cards that fall in uneven clumps. Here you control how sloppy the hands are, and watch what that does to the deck.
+  </p>
+
+  <div class="sd-panel lab-panel">
+    <div class="lab-slider">
+      <label for="labSlop"><strong>How sloppy are the hands?</strong></label>
+      <input type="range" id="labSlop" min="0" max="100" value="100" />
+      <div class="lab-ends"><span>Perfect</span><span>Ordinary</span></div>
+      <p class="lab-slop-text" id="labSlopText"></p>
+    </div>
+
+    <div class="buttons">
+      <button class="primary" type="button" id="labOnce">Riffle once</button>
+      <button type="button" id="labSeven">Riffle 7 times</button>
+      <button type="button" id="labEight">Riffle 8 times</button>
+      <button type="button" id="labReset">Start over</button>
+    </div>
+
+    <p class="lab-status" id="labStatus" aria-live="polite"></p>
+
+    <div class="lab-legend">
+      Each stripe is one card, colored by where it started. A deck in its starting order is a smooth rainbow; a well-mixed deck looks like confetti. Each shuffle adds a row.
+    </div>
+    <div class="lab-history" id="labHistory"></div>
+
+    <div class="lab-stats">
+      <div class="lab-stat">
+        <div class="lab-stat-label">
+          <span tabindex="0" title="Start from the card that began on top and follow its successors (2nd, 3rd, …) through the deck, left to right. Every time you have to wrap back to the left, that's a new rising sequence. One riffle can at most double them.">Rising sequences</span>
+        </div>
+        <div class="lab-meter"><div class="lab-meter-fill" id="labRiseBar"></div><div class="lab-meter-mark" title="Typical for a well-mixed deck: about 26.5"></div></div>
+        <div class="lab-stat-value"><span id="labRise">1</span> <span class="lab-stat-note">(a sorted deck has 1; a well-mixed one about 26.5)</span></div>
+      </div>
+      <div class="lab-stat">
+        <div class="lab-stat-label">
+          <span tabindex="0" title="How many times a card is directly followed by the card that followed it at the start. A sorted deck has 51 of these; a well-mixed deck has about 1.">Original neighbors still together</span>
+        </div>
+        <div class="lab-meter"><div class="lab-meter-fill" id="labPairBar"></div></div>
+        <div class="lab-stat-value"><span id="labPairs">51</span> <span class="lab-stat-note">of 51 (a well-mixed deck has about 1)</span></div>
+      </div>
+    </div>
+
+    <p class="lab-cut" id="labCut"></p>
+    <div class="sd-cards lab-cards" id="labCards" aria-label="The deck, top card first"></div>
+    <p class="lab-number">
+      This deck's number: <span class="bignum" id="labNumber">0</span>
+      <a id="labOpen" href="index.html#seed=0">Open it on the Shuffle page &rarr;</a>
+    </p>
+  </div>
+
+  <section class="prose">
+    <h2>Things to try</h2>
+    <ul>
+      <li>Drag the slider all the way to <strong>Perfect</strong>, start over, and press <strong>Riffle 8 times</strong>. Watch the rainbow come back.</li>
+      <li>Leave it at <strong>Ordinary</strong> and riffle one at a time. The deck still looks orderly for the first few shuffles, then turns to confetti fast.</li>
+      <li>Set it just a notch above Perfect and riffle 8 times. A single slip is usually enough to keep the deck from coming back.</li>
+      <li>Watch the rising-sequences meter during perfect shuffles. By the fifth it reads 32, higher than a typical mixed deck, yet the deck is completely predictable and comes home three shuffles later. No single measurement can prove a deck is random.</li>
+    </ul>
+
+    <h2>Perfect hands: back where you started</h2>
+    <p>
+      A perfect riffle cuts the deck into exactly 26 and 26 and lets the cards fall one at a time, perfectly alternating. Magicians call it a <em>faro shuffle</em>, and the best of them can do it on demand. Nothing about it is random: the same deck in always gives the same deck out.
+    </p>
+    <p>
+      If the top card stays on top (an <em>out-faro</em>, which is what this lab does), 8 perfect shuffles bring a 52-card deck all the way back to its starting order. If the top card goes second instead (an <em>in-faro</em>), it takes 52. Because every perfect shuffle is predictable, a skilled card handler can work out exactly where any card will be after any number of them.
+    </p>
+
+    <h2>Ordinary hands: about seven shuffles</h2>
+    <p>
+      Real hands cut a little off center and drop cards in clumps. The standard model of this, known as the Gilbert&ndash;Shannon&ndash;Reeds model, is what the <strong>Ordinary</strong> end of the slider does: the cut follows the spread you'd get from flipping 52 coins, and each card falls from one half or the other with odds that depend on how many cards that half has left.
+    </p>
+    <p>
+      In 1992, Dave Bayer and Persi Diaconis worked out exactly how close to random a deck gets after each of these shuffles. For the first four, the deck is still easy to tell apart from a random one. Then it changes fast:
+    </p>
+  </section>
+
+  <div class="lab-chart" id="labChart" role="img" aria-label="Distance from a perfectly mixed deck after 1 to 10 ordinary riffle shuffles: 100% for shuffles 1 through 4, then 92% after 5, 61% after 6, 33% after 7, 17% after 8, 9% after 9, and 4% after 10."></div>
+  <p class="lab-chart-note">
+    How far the deck is from perfectly mixed after each ordinary riffle (total variation distance, from Bayer and Diaconis). 100% means you could always tell it apart from a random deck; 0% would be perfectly mixed.
+  </p>
+
+  <section class="prose">
+    <p>
+      Seven is where the deck first gets reasonably close to random, which is why it's the number people quote. Fewer than that and clear traces of the starting order survive; that's the rising-sequences meter above, which one shuffle can at most double.
+    </p>
+
+    <h2>Why it can't take fewer than five</h2>
+    <p>
+      Even the sloppiest riffle is limited. Every card goes to one half or the other, so a single riffle can produce at most 2<sup>52</sup> &minus; 51 different orders. Four riffles can then reach at most about 2<sup>208</sup> orders, but there are about 2<sup>225.6</sup> possible decks. So it takes at least five riffles just to make every deck possible, and about seven before they're all close to equally likely.
+    </p>
+    <p>
+      Which is also why a well-shuffled deck in someone's hands, not just one picked by a computer, is almost certainly an order nobody has ever held before.
+    </p>
+  </section>
+
+  <script src="lab.js"></script>
+</body>
+</html>
