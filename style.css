@@ -191,21 +191,22 @@ button.track-btn.cooling::after {
   margin-bottom: 2.5rem;
 }
 .card {
-  background: #ffffff;
+  background: linear-gradient(180deg, #2b3a52 0%, #233047 100%);
+  border: 1px solid #3b4a63;
   border-radius: 8px;
   padding: 0.6rem 0.4rem;
   text-align: center;
   font-weight: bold;
   font-size: 1.15rem;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.05);
   user-select: none;
 }
-.card.red { color: var(--red); }
-.card.black { color: var(--black); }
+.card.red { color: #fb7185; }
+.card.black { color: #e2e8f0; }
 .card span {
   display: block;
   font-size: 0.65rem;
-  color: #64748b;
+  color: #7c8ba1;
   font-weight: normal;
   margin-top: 2px;
 }
