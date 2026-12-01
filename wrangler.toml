@@ -3,7 +3,7 @@ pages_build_output_dir = "."
 
 [[kv_namespaces]]
 binding = "DECK_VIEWS"
-id = "YOUR_KV_NAMESPACE_ID_HERE"
+id = "430a050b74ab4855957cafdf0eed3c76"
 
 [[ratelimits]]
 name = "RATE_LIMITER"
