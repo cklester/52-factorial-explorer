@@ -48,3 +48,7 @@ This repository deploys automatically to **Cloudflare Workers (with Static Asset
 
 1. Create a Workers KV namespace named `deck-views` in the Cloudflare Dashboard and add its ID to `wrangler.toml`.
 2. Connect the GitHub repository in **Cloudflare Dashboard → Workers & Pages → Create application**, using `npx wrangler deploy` as the deploy command.
+
+## License
+
+The code is under the [MIT License](LICENSE). The site's written content and images are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): reuse them however you like, as long as you credit SoManyDecks.com. See [LICENSE](LICENSE) for details.
