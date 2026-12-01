@@ -94,12 +94,28 @@ const AGE_OF_UNIVERSE_YEARS = 1.38e10;
 const SECONDS_PER_YEAR = 31557600;
 const CLICK_WINDOW_MS = COOLDOWN_MS;
 let recentClicks = [];
-let slowDownShown = false; // only one message per cooldown
+let slowDownShown = false; // only one message at a time
+let slowDownHideAt = 0;     // earliest time the current message may disappear
+let slowDownTimer = null;
 let decksSeenThisVisit = 0;
 
+// Called when the cooldown ends. The message stays up until it has been
+// visible long enough to read, even if the cooldown is already over.
 function hideSlowDown() {
+  if (!slowDownShown) return;
+  clearTimeout(slowDownTimer);
+  const wait = slowDownHideAt - Date.now();
+  if (wait > 0) {
+    slowDownTimer = setTimeout(hideSlowDown, wait);
+    return;
+  }
   slowDownShown = false;
   document.getElementById('slowDownMsg').classList.remove('show');
+}
+
+// Roughly 15 characters a second, with a 5-second floor.
+function readingTimeMs(text) {
+  return Math.max(5000, text.length * 65);
 }
 
 function noteClick() {
@@ -146,6 +162,8 @@ function tooFast() {
   el.dataset.line = next;
   el.textContent = lines[next];
   el.classList.add('show');
+  slowDownHideAt = Date.now() + readingTimeMs(lines[next]);
+  if (!isCoolingDown()) hideSlowDown();
 }
 
 function blockedByCooldown() {
