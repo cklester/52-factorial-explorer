@@ -17,6 +17,7 @@ body {
   margin: 0 auto;
   padding: 2rem 1rem 4rem;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 /* Navigation */
@@ -38,7 +39,7 @@ nav .brand {
   text-decoration: none;
   font-size: 1.05rem;
 }
-nav .links { display: flex; gap: 0.5rem; }
+nav .links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 nav .links a {
   color: var(--muted);
   text-decoration: none;
@@ -160,7 +161,12 @@ button.secondary { background: #0284c7; color: #ffffff; }
   padding: 1.2rem;
 }
 .stat-box h3 { margin: 0 0 0.4rem; color: var(--accent); font-size: 1.05rem; }
-.stat-box p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.stat-box p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
 .stat-box a { color: var(--accent); text-decoration: none; font-weight: 600; }
 .stat-box a:hover { text-decoration: underline; }
 
