@@ -1,0 +1,43 @@
+// Precompute 52! - 1 to strictly validate incoming seeds
+let MAX_SEED = 1n;
+for (let i = 1n; i <= 52n; i++) MAX_SEED *= i;
+MAX_SEED -= 1n;
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
+
+  try {
+    const body = await request.json();
+    const seedStr = String(body.seed || '').trim();
+
+    // Validate: digits only, within [0, 52! - 1]
+    if (!/^\d{1,68}$/.test(seedStr)) {
+      return Response.json({ error: 'Invalid seed format' }, { status: 400 });
+    }
+    const seedBig = BigInt(seedStr);
+    if (seedBig < 0n || seedBig > MAX_SEED) {
+      return Response.json({ error: 'Seed out of range' }, { status: 400 });
+    }
+
+    // Read current count from KV binding named "DECK_VIEWS"
+    const key = `seed:${seedStr}`;
+    const currentVal = await env.DECK_VIEWS.get(key);
+    const previousViews = currentVal ? parseInt(currentVal, 10) : 0;
+
+    // Optional: check if client already viewed this seed in their session
+    const alreadyCounted = Boolean(body.alreadyViewed);
+    const newViews = alreadyCounted && previousViews > 0 ? previousViews : previousViews + 1;
+
+    if (!alreadyCounted || previousViews === 0) {
+      await env.DECK_VIEWS.put(key, String(newViews));
+    }
+
+    return Response.json({
+      seed: seedStr,
+      views: newViews,
+      isFirstEver: newViews === 1
+    });
+  } catch (err) {
+    return Response.json({ error: 'Server error' }, { status: 500 });
+  }
+}
