@@ -1,0 +1,97 @@
+const SUITS = [
+  { sym: '\u2660', color: 'black' },
+  { sym: '\u2665', color: 'red' },
+  { sym: '\u2663', color: 'black' },
+  { sym: '\u2666', color: 'red' }
+];
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+const FACTORIALS = [1n];
+for (let i = 1n; i <= 52n; i++) {
+  FACTORIALS.push(FACTORIALS[FACTORIALS.length - 1] * i);
+}
+
+const BASE_DECK = [];
+for (const s of SUITS) {
+  for (const r of RANKS) {
+    BASE_DECK.push({ id: r + s.sym, label: r + s.sym, color: s.color });
+  }
+}
+
+let dealtCards = [];
+
+// Inverse Lehmer code: 52-card ordering -> exact BigInt seed in [0, 52! - 1]
+function deckToSeed(orderedCards) {
+  const pool = BASE_DECK.map((c) => c.id);
+  let seed = 0n;
+
+  for (let i = 0; i < 52; i++) {
+    const cardId = orderedCards[i].id;
+    const index = pool.indexOf(cardId);
+    seed += BigInt(index) * FACTORIALS[51 - i];
+    pool.splice(index, 1);
+  }
+  return seed;
+}
+
+function pickCard(cardId) {
+  if (dealtCards.length >= 52) return;
+  if (dealtCards.some((c) => c.id === cardId)) return;
+
+  const card = BASE_DECK.find((c) => c.id === cardId);
+  if (card) {
+    dealtCards.push(card);
+    render();
+  }
+}
+
+function undoLastCard() {
+  if (dealtCards.length === 0) return;
+  dealtCards.pop();
+  render();
+}
+
+function resetPicker() {
+  dealtCards = [];
+  render();
+}
+
+function copyReverseSeed() {
+  const val = document.getElementById('computedSeed').value;
+  navigator.clipboard.writeText(val);
+  alert('68-digit seed copied!');
+}
+
+function render() {
+  const pickedSet = new Set(dealtCards.map((c) => c.id));
+  document.getElementById('progressLabel').textContent = 'Cards dealt: ' + dealtCards.length + ' / 52';
+  document.getElementById('dealtCount').textContent = String(dealtCards.length);
+
+  // Render 52-card picker grid (dim already-picked cards)
+  const pickerGrid = document.getElementById('pickerGrid');
+  pickerGrid.innerHTML = BASE_DECK.map((card) => {
+    const used = pickedSet.has(card.id);
+    const style = used ? 'opacity: 0.25; cursor: default;' : 'cursor: pointer;';
+    return '<div class="card ' + card.color + '" style="' + style + '" onclick="pickCard(\'' + card.id + '\')">' + card.label + '<span>' + (used ? 'Dealt' : 'Pick') + '</span></div>';
+  }).join('');
+
+  // Render dealt order so far
+  const dealtGrid = document.getElementById('dealtGrid');
+  dealtGrid.innerHTML = dealtCards.map((card, idx) =>
+    '<div class="card ' + card.color + '">' + card.label + '<span>#' + (idx + 1) + '</span></div>'
+  ).join('');
+
+  // Show computed seed once all 52 cards are dealt
+  const resultBox = document.getElementById('resultBox');
+  if (dealtCards.length === 52) {
+    const seedStr = deckToSeed(dealtCards).toString();
+    document.getElementById('computedSeed').value = seedStr;
+    document.getElementById('openInExplorer').href = 'index.html#seed=' + seedStr;
+    resultBox.className = 'status-banner first-ever';
+    resultBox.style.display = 'block';
+  } else {
+    resultBox.style.display = 'none';
+  }
+}
+
+render();

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reverse Lookup: Find Your Shuffle's Number — SoManyDecks.com</title>
+  <meta name="description" content="Shuffled a real deck of cards? Click the 52 cards in order to calculate the exact 68-digit integer seed of your physical shuffle." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="brand">SoManyDecks.com</a>
+    <div class="links">
+      <a href="index.html">Deck Generator</a>
+      <a href="reverse.html" class="active">Reverse Lookup</a>
+      <a href="storage.html">Why Not Store Every Deck?</a>
+      <a href="innumerables.html">Other Innumerables</a>
+    </div>
+  </nav>
+
+  <h1>Reverse Lookup: Deal Your Real Deck</h1>
+  <div class="reality-callout">
+    <strong>Shuffled a physical deck on your desk?</strong> Click all 52 cards in the exact order you dealt them from top to bottom. We will run the inverse Lehmer code to calculate the exact 68-digit coordinate of your shuffle.
+  </div>
+
+  <div class="controls">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+      <strong id="progressLabel">Cards dealt: 0 / 52</strong>
+      <div class="buttons">
+        <button onclick="undoLastCard()">Undo Last Card</button>
+        <button onclick="resetPicker()">Reset All</button>
+      </div>
+    </div>
+    <div id="pickerGrid" class="grid" style="margin-bottom: 0;"></div>
+  </div>
+
+  <div id="resultBox" class="status-banner" style="display: none;">
+    <strong>Your Physical Shuffle's Exact Seed:</strong>
+    <textarea id="computedSeed" rows="3" readonly style="margin-top: 0.6rem;"></textarea>
+    <div class="buttons">
+      <a id="openInExplorer" href="index.html" style="text-decoration: none;">
+        <button class="primary" type="button">Open &amp; Record on Main Explorer &rarr;</button>
+      </a>
+      <button type="button" onclick="copyReverseSeed()">Copy Seed Number</button>
+    </div>
+  </div>
+
+  <h2>Dealt Sequence (<span id="dealtCount">0</span> / 52)</h2>
+  <div id="dealtGrid" class="grid"></div>
+
+  <script src="reverse.js"></script>
+</body>
+</html>
