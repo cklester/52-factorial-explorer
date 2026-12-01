@@ -4,8 +4,3 @@ pages_build_output_dir = "."
 [[kv_namespaces]]
 binding = "DECK_VIEWS"
 id = "430a050b74ab4855957cafdf0eed3c76"
-
-[[ratelimits]]
-name = "RATE_LIMITER"
-namespace_id = "1001"
-simple = { limit = 1, period = 10 }
