@@ -256,8 +256,8 @@ function renderDeck(seedStr, shouldTrack = false, source = 'generator') {
 
   const deck = seedToDeck(seed);
   const grid = document.getElementById('deckGrid');
-  grid.innerHTML = deck.map((card, idx) =>
-    '<div class="card ' + card.color + '">' + card.label + '<span>#' + (idx + 1) + '</span></div>'
+  grid.innerHTML = deck.map((card) =>
+    '<div class="card ' + card.color + '">' + card.label + '</div>'
   ).join('');
 
   if (shouldTrack) {
